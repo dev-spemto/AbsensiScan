@@ -6,39 +6,28 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use Notifiable;
+    use HasApiTokens, Notifiable;
 
     protected $fillable = [
-
         'nama',
-
         'username',
-
         'password',
-
         'role',
-
         'aktif',
-
         'siswa_id',
-
     ];
 
     protected $hidden = [
-
         'password',
-
         'remember_token',
-
     ];
 
     protected $casts = [
-
         'aktif' => 'boolean',
-
     ];
 
     /**
@@ -111,15 +100,10 @@ class User extends Authenticatable
     public function isPetugasPresensi(): bool
     {
         return in_array($this->role, [
-
             'guru',
-
             'ketua_kelas',
-
             'wakil_kelas',
-
             'sekretaris',
-
         ]);
     }
 
@@ -129,11 +113,8 @@ class User extends Authenticatable
     public function isGuruAtauAdmin(): bool
     {
         return in_array($this->role, [
-
             'admin',
-
             'guru',
-
         ]);
     }
 
