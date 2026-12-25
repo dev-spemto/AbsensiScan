@@ -4,7 +4,35 @@
 
 @section('content')
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+@if(session('success'))
+
+<div class="alert alert-success alert-dismissible fade show">
+
+    <i class="fa-solid fa-circle-check"></i>
+
+    {{ session('success') }}
+
+    <button class="btn-close" data-bs-dismiss="alert"></button>
+
+</div>
+
+@endif
+
+@if(session('error'))
+
+<div class="alert alert-danger alert-dismissible fade show">
+
+    <i class="fa-solid fa-circle-xmark"></i>
+
+    {{ session('error') }}
+
+    <button class="btn-close" data-bs-dismiss="alert"></button>
+
+</div>
+
+@endif
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 
     <h4 class="mb-0">
 
@@ -14,13 +42,30 @@
 
     </h4>
 
-    <a href="{{ route('izin.create') }}" class="btn btn-success">
+    <div class="d-flex gap-2 flex-wrap">
 
-        <i class="fa-solid fa-plus"></i>
+        @if(auth()->user()?->role === 'admin')
+            <form action="{{ route('izin.reset-tes') }}"
+                  method="POST"
+                  class="d-inline"
+                  onsubmit="return confirm('Yakin truncate SEMUA data izin / sakit?');">
+                @csrf
+                <button type="submit" class="btn btn-danger">
+                    <i class="fa-solid fa-trash-can"></i>
+                    Reset Data Tes
+                </button>
+            </form>
+        @endif
 
-        Tambah Pengajuan
+        <a href="{{ route('izin.create') }}" class="btn btn-success">
 
-    </a>
+            <i class="fa-solid fa-plus"></i>
+
+            Tambah Pengajuan
+
+        </a>
+
+    </div>
 
 </div>
 
@@ -54,15 +99,15 @@
 
                     <td>{{ $loop->iteration }}</td>
 
-                    <td>{{ $izin->siswa->nama }}</td>
+                    <td>{{ $izin->siswa?->nama ?? '-' }}</td>
 
-                    <td>{{ $izin->tanggal }}</td>
+                    <td>{{ $izin->tanggal ? \Carbon\Carbon::parse($izin->tanggal)->format('d-m-Y') : '-' }}</td>
 
                     <td>
 
                         <span class="badge bg-{{ $izin->jenis == 'Sakit' ? 'danger' : 'warning' }}">
 
-                            {{ $izin->jenis }}
+                            {{ $izin->jenis ?? '-' }}
 
                         </span>
 
@@ -109,7 +154,7 @@
 
                         <span class="badge bg-{{ $warna }}">
 
-                            {{ $izin->status }}
+                            {{ $izin->status ?? '-' }}
 
                         </span>
 

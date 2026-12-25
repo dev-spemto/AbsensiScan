@@ -4,6 +4,10 @@
 
 @section('content')
 
+@php
+    $userRole = auth()->user()?->role;
+@endphp
+
 <div class="d-flex justify-content-between align-items-center mb-4">
 
     <div>
@@ -37,7 +41,7 @@
             Tahun Ajaran :
             <strong>
 
-                {{ $tahunAjaran->tahun ?? '-' }}
+                {{ $tahunAjaran?->tahun ?? '-' }}
 
             </strong>
 
@@ -66,7 +70,7 @@
 
                     <h2 class="fw-bold mb-0">
 
-                        {{ $totalSiswa }}
+                        {{ $totalSiswa ?? 0 }}
 
                     </h2>
 
@@ -101,7 +105,7 @@
 
                     <h2 class="fw-bold mb-0">
 
-                        {{ $totalGuru }}
+                        {{ $totalGuru ?? 0 }}
 
                     </h2>
 
@@ -119,7 +123,7 @@
 
     </div>
 
-    @if(auth()->user()->role == 'admin')
+    @if($userRole === 'admin')
 
     <div class="col-lg-3 col-md-6">
 
@@ -138,7 +142,7 @@
 
                     <h2 class="fw-bold mb-0">
 
-                        {{ $totalKelas }}
+                        {{ $totalKelas ?? 0 }}
 
                     </h2>
 
@@ -175,7 +179,7 @@
 
                     <h2 class="fw-bold mb-0">
 
-                        {{ $presensiHariIni }}
+                        {{ $presensiHariIni ?? 0 }}
 
                     </h2>
 
@@ -203,7 +207,7 @@
 
             <div class="card-body text-center">
 
-                <h3 class="text-success fw-bold">{{ $hadirHariIni }}</h3>
+                <h3 class="text-success fw-bold">{{ $hadirHariIni ?? 0 }}</h3>
 
                 <small>Hadir</small>
 
@@ -219,7 +223,7 @@
 
             <div class="card-body text-center">
 
-                <h3 class="text-warning fw-bold">{{ $terlambatHariIni }}</h3>
+                <h3 class="text-warning fw-bold">{{ $terlambatHariIni ?? 0 }}</h3>
 
                 <small>Terlambat</small>
 
@@ -235,7 +239,7 @@
 
             <div class="card-body text-center">
 
-                <h3 class="text-primary fw-bold">{{ $izinHariIni }}</h3>
+                <h3 class="text-primary fw-bold">{{ $izinHariIni ?? 0 }}</h3>
 
                 <small>Izin</small>
 
@@ -251,7 +255,7 @@
 
             <div class="card-body text-center">
 
-                <h3 class="text-info fw-bold">{{ $sakitHariIni }}</h3>
+                <h3 class="text-info fw-bold">{{ $sakitHariIni ?? 0 }}</h3>
 
                 <small>Sakit</small>
 
@@ -267,7 +271,7 @@
 
             <div class="card-body text-center">
 
-                <h3 class="text-danger fw-bold">{{ $alphaHariIni }}</h3>
+                <h3 class="text-danger fw-bold">{{ $alphaHariIni ?? 0 }}</h3>
 
                 <small>Alpha</small>
 
@@ -333,23 +337,23 @@
 
                     <td>{{ $index + 1 }}</td>
 
-                    <td>{{ substr($presensi->jam_scan,0,5) }}</td>
+                    <td>{{ substr($presensi->jam_scan ?? '',0,5) ?: '-' }}</td>
 
-                    <td><strong>{{ $presensi->siswa->nama }}</strong></td>
+                    <td><strong>{{ $presensi->siswa?->nama ?? '-' }}</strong></td>
 
-                    <td>{{ $presensi->siswa->kelas->nama_lengkap }}</td>
+                    <td>{{ $presensi->siswa?->kelas?->nama_lengkap ?? '-' }}</td>
 
                     <td>
 
                         <span class="badge bg-{{ $warna[$presensi->status] ?? 'secondary' }}">
 
-                            {{ $presensi->status }}
+                            {{ $presensi->status ?? '-' }}
 
                         </span>
 
                     </td>
 
-                    <td>{{ $presensi->guru->nama }}</td>
+                    <td>{{ $presensi->guru?->nama ?? '-' }}</td>
 
                 </tr>
 
@@ -385,7 +389,7 @@
 
         </h5>
 
-        @if(auth()->user()->role == 'admin')
+        @if($userRole === 'admin')
 
             <p class="mb-0">
 

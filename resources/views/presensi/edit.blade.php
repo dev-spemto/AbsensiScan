@@ -4,6 +4,10 @@
 
 @section('content')
 
+@php
+    $siswa = $presensi->siswa;
+@endphp
+
 <div class="d-flex justify-content-between align-items-center mb-4">
 
     <div>
@@ -51,7 +55,7 @@
 
                     <input type="text"
                            class="form-control"
-                           value="{{ $presensi->siswa->nama }}"
+                           value="{{ $siswa?->nama ?? '-' }}"
                            readonly>
 
                 </div>
@@ -62,7 +66,7 @@
 
                     <input type="text"
                            class="form-control"
-                           value="{{ optional($presensi->siswa->kelas)->nama_lengkap ?? '-' }}"
+                           value="{{ $siswa?->kelas?->nama_lengkap ?? '-' }}"
                            readonly>
 
                 </div>
@@ -73,7 +77,7 @@
 
                     <input type="text"
                            class="form-control"
-                           value="{{ optional($presensi->guru)->nama ?? '-' }}"
+                           value="{{ $presensi->guru?->nama ?? '-' }}"
                            readonly>
 
                 </div>
@@ -84,7 +88,7 @@
 
                     <input type="text"
                            class="form-control"
-                           value="{{ \Carbon\Carbon::parse($presensi->tanggal)->format('d-m-Y') }}"
+                           value="{{ $presensi->tanggal ? \Carbon\Carbon::parse($presensi->tanggal)->format('d-m-Y') : '-' }}"
                            readonly>
 
                 </div>
@@ -95,7 +99,7 @@
 
                     <input type="text"
                            class="form-control"
-                           value="{{ substr($presensi->jam_scan,0,5) }}"
+                           value="{{ substr($presensi->jam_scan ?? '',0,5) ?: '-' }}"
                            readonly>
 
                 </div>
@@ -109,23 +113,23 @@
                         class="form-select @error('status') is-invalid @enderror"
                         required>
 
-                        <option value="Hadir" {{ $presensi->status=='Hadir' ? 'selected' : '' }}>
+                        <option value="Hadir" {{ old('status', $presensi->status)=='Hadir' ? 'selected' : '' }}>
                             Hadir
                         </option>
 
-                        <option value="Terlambat" {{ $presensi->status=='Terlambat' ? 'selected' : '' }}>
+                        <option value="Terlambat" {{ old('status', $presensi->status)=='Terlambat' ? 'selected' : '' }}>
                             Terlambat
                         </option>
 
-                        <option value="Sakit" {{ $presensi->status=='Sakit' ? 'selected' : '' }}>
+                        <option value="Sakit" {{ old('status', $presensi->status)=='Sakit' ? 'selected' : '' }}>
                             Sakit
                         </option>
 
-                        <option value="Izin" {{ $presensi->status=='Izin' ? 'selected' : '' }}>
+                        <option value="Izin" {{ old('status', $presensi->status)=='Izin' ? 'selected' : '' }}>
                             Izin
                         </option>
 
-                        <option value="Alpha" {{ $presensi->status=='Alpha' ? 'selected' : '' }}>
+                        <option value="Alpha" {{ old('status', $presensi->status)=='Alpha' ? 'selected' : '' }}>
                             Alpha
                         </option>
 
@@ -151,27 +155,27 @@
 
                         @enderror
 
-                        <option value="Barcode" {{ $presensi->metode=='Barcode' ? 'selected' : '' }}>
+                        <option value="Barcode" {{ old('metode', $presensi->metode)=='Barcode' ? 'selected' : '' }}>
                             Barcode
                         </option>
 
-                        <option value="QR" {{ $presensi->metode=='QR' ? 'selected' : '' }}>
+                        <option value="QR" {{ old('metode', $presensi->metode)=='QR' ? 'selected' : '' }}>
                             QR
                         </option>
 
-                        <option value="RFID" {{ $presensi->metode=='RFID' ? 'selected' : '' }}>
+                        <option value="RFID" {{ old('metode', $presensi->metode)=='RFID' ? 'selected' : '' }}>
                             RFID
                         </option>
 
-                        <option value="Fingerprint" {{ $presensi->metode=='Fingerprint' ? 'selected' : '' }}>
+                        <option value="Fingerprint" {{ old('metode', $presensi->metode)=='Fingerprint' ? 'selected' : '' }}>
                             Fingerprint
                         </option>
 
-                        <option value="FaceID" {{ $presensi->metode=='FaceID' ? 'selected' : '' }}>
+                        <option value="FaceID" {{ old('metode', $presensi->metode)=='FaceID' ? 'selected' : '' }}>
                             Face ID
                         </option>
 
-                        <option value="Manual" {{ $presensi->metode=='Manual' ? 'selected' : '' }}>
+                        <option value="Manual" {{ old('metode', $presensi->metode)=='Manual' ? 'selected' : '' }}>
                             Manual
                         </option>
 
@@ -186,8 +190,7 @@
                     <textarea
                         name="keterangan"
                         rows="4"
-                        class="form-control @error('keterangan') is-invalid @enderror">{{ old('keterangan', $presensi->keterangan) }}
-                    </textarea>
+                        class="form-control @error('keterangan') is-invalid @enderror">{{ old('keterangan', $presensi->keterangan) }}</textarea>
 
                     @error('keterangan')
 

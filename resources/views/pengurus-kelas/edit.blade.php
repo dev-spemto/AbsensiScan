@@ -4,6 +4,11 @@
 
 @section('content')
 
+@php
+    $kelas = $pengurus->kelas;
+    $kodeKelas = strtolower(($kelas?->tingkat ?? '').($kelas?->nama_kelas ?? ''));
+@endphp
+
 <div class="row justify-content-center">
 
     <div class="col-lg-8">
@@ -37,7 +42,7 @@
                         <input
                             type="text"
                             class="form-control"
-                            value="{{ $pengurus->kelas->nama_lengkap }}"
+                            value="{{ $kelas?->nama_lengkap ?? '-' }}"
                             readonly>
 
                     </div>
@@ -140,17 +145,17 @@
 
                         <ul class="mb-0 mt-2">
 
-                            <li>Username Ketua : <strong>spemto@{{ strtolower($pengurus->kelas->tingkat.$pengurus->kelas->nama_kelas) }}</strong></li>
+                            <li>Username Ketua : <strong>spemto@{{ $kodeKelas ?: '-' }}</strong></li>
 
-                            <li>Password Ketua : <strong>ketua@{{ strtolower($pengurus->kelas->tingkat.$pengurus->kelas->nama_kelas) }}</strong></li>
+                            <li>Password Ketua : <strong>ketua@{{ $kodeKelas ?: '-' }}</strong></li>
 
-                            <li>Username Wakil : <strong>wakil@{{ strtolower($pengurus->kelas->tingkat.$pengurus->kelas->nama_kelas) }}</strong></li>
+                            <li>Username Wakil : <strong>wakil@{{ $kodeKelas ?: '-' }}</strong></li>
 
-                            <li>Password Wakil : <strong>wakil@{{ strtolower($pengurus->kelas->tingkat.$pengurus->kelas->nama_kelas) }}</strong></li>
+                            <li>Password Wakil : <strong>wakil@{{ $kodeKelas ?: '-' }}</strong></li>
 
-                            <li>Username Sekretaris : <strong>sekretaris@{{ strtolower($pengurus->kelas->tingkat.$pengurus->kelas->nama_kelas) }}</strong></li>
+                            <li>Username Sekretaris : <strong>sekretaris@{{ $kodeKelas ?: '-' }}</strong></li>
 
-                            <li>Password Sekretaris : <strong>sekretaris@{{ strtolower($pengurus->kelas->tingkat.$pengurus->kelas->nama_kelas) }}</strong></li>
+                            <li>Password Sekretaris : <strong>sekretaris@{{ $kodeKelas ?: '-' }}</strong></li>
 
                         </ul>
 

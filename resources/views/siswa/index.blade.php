@@ -17,7 +17,20 @@
         </small>
     </div>
 
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
+
+        @if(auth()->user()?->role === 'admin')
+            <form action="{{ route('siswa.reset-tes') }}"
+                  method="POST"
+                  class="d-inline"
+                  onsubmit="return confirm('Yakin truncate SEMUA data siswa?');">
+                @csrf
+                <button type="submit" class="btn btn-danger">
+                    <i class="fa-solid fa-trash-can me-1"></i>
+                    Reset Data Tes
+                </button>
+            </form>
+        @endif
 
         <a href="{{ route('siswa.import') }}"
            class="btn btn-primary">
@@ -153,6 +166,11 @@
 
                 @forelse($siswas as $index => $siswa)
 
+                    @php
+                        $namaSiswa = $siswa->nama ?: '-';
+                        $avatarNama = urlencode($siswa->nama ?: 'Siswa');
+                    @endphp
+
                     <tr>
 
                         <td class="ps-4 text-muted">
@@ -174,16 +192,16 @@
                                     height="45"
                                     class="rounded-circle border"
                                     style="object-fit:cover;"
-                                    alt="{{ $siswa->nama }}">
+                                    alt="{{ $namaSiswa }}">
 
                             @else
 
                                 <img
-                                    src="https://ui-avatars.com/api/?name={{ urlencode($siswa->nama) }}&background=198754&color=fff&size=100"
+                                    src="https://ui-avatars.com/api/?name={{ $avatarNama }}&background=198754&color=fff&size=100"
                                     width="45"
                                     height="45"
                                     class="rounded-circle"
-                                    alt="{{ $siswa->nama }}">
+                                    alt="{{ $namaSiswa }}">
 
                             @endif
 
@@ -222,7 +240,7 @@
 
                             <div class="fw-semibold">
 
-                                {{ $siswa->nama }}
+                                {{ $namaSiswa }}
 
                             </div>
 
@@ -237,7 +255,7 @@
 
                                 <span class="badge bg-light text-dark border">
 
-                                    {{ $siswa->kelas->nama_lengkap }}
+                                    {{ $siswa->kelas?->nama_lengkap ?? '-' }}
 
                                 </span>
 

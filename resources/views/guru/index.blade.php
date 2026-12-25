@@ -18,7 +18,7 @@
 
 @endif
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
 
     <div>
 
@@ -36,7 +36,20 @@
 
     </div>
 
-    <div>
+    <div class="d-flex gap-2 flex-wrap">
+
+        @if(auth()->user()?->role === 'admin')
+            <form action="{{ route('guru.reset-tes') }}"
+                  method="POST"
+                  class="d-inline"
+                  onsubmit="return confirm('Yakin truncate SEMUA data guru?');">
+                @csrf
+                <button type="submit" class="btn btn-danger">
+                    <i class="fa-solid fa-trash-can"></i>
+                    Reset Data Tes
+                </button>
+            </form>
+        @endif
 
         <a href="{{ route('guru.create') }}" class="btn btn-success">
 
@@ -84,6 +97,11 @@
 
                 @forelse($gurus as $index => $guru)
 
+                    @php
+                        $namaGuru = $guru->nama ?: '-';
+                        $avatarGuru = urlencode($guru->nama ?: 'Guru');
+                    @endphp
+
                     <tr>
 
                         <td>
@@ -100,14 +118,16 @@
                                      width="45"
                                      height="45"
                                      class="rounded-circle"
-                                     style="object-fit:cover;">
+                                     style="object-fit:cover;"
+                                     alt="{{ $namaGuru }}">
 
                             @else
 
-                                <img src="https://ui-avatars.com/api/?name={{ urlencode($guru->nama) }}"
+                                <img src="https://ui-avatars.com/api/?name={{ $avatarGuru }}"
                                      width="45"
                                      height="45"
-                                     class="rounded-circle">
+                                     class="rounded-circle"
+                                     alt="{{ $namaGuru }}">
 
                             @endif
 
@@ -115,19 +135,19 @@
 
                         <td>
 
-                            {{ $guru->nip }}
+                            {{ $guru->nip ?: '-' }}
 
                         </td>
 
                         <td>
 
-                            <strong>{{ $guru->nama }}</strong>
+                            <strong>{{ $namaGuru }}</strong>
 
                         </td>
 
                         <td>
 
-                            {{ $guru->username }}
+                            {{ $guru->username ?: '-' }}
 
                         </td>
 

@@ -160,27 +160,31 @@
 
         @foreach($siswas as $siswa)
 
+            @php
+                $nisn = $siswa->nisn ?? '-';
+            @endphp
+
             <div class="barcode-card">
 
                 <img
                     src="{{ route('siswa.qr', $siswa) }}"
-                    alt="Barcode {{ $siswa->nisn }}">
+                    alt="Barcode {{ $nisn }}">
 
                 <div class="barcode-number">
 
-                    {{ $siswa->nisn }}
+                    {{ $nisn }}
 
                 </div>
 
                 <div class="barcode-name">
 
-                    {{ $siswa->nama }}
+                    {{ $siswa->nama ?? '-' }}
 
                 </div>
 
                 <div class="barcode-class">
 
-                    {{ $siswa->kelas->nama_lengkap }}
+                    {{ $siswa->kelas?->nama_lengkap ?? '-' }}
 
                 </div>
 

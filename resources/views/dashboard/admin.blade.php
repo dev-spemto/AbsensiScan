@@ -135,17 +135,17 @@
                 <tr>
 
                     <td>
-                        {{ $item->siswa->nama ?? '-' }}
+                        {{ $item->siswa?->nama ?? '-' }}
                     </td>
 
 
                     <td>
-                        {{ $item->siswa->kelas->nama ?? '-' }}
+                        {{ $item->siswa?->kelas?->nama ?? '-' }}
                     </td>
 
 
                     <td>
-                        {{ $item->guru->nama ?? '-' }}
+                        {{ $item->guru?->nama ?? '-' }}
                     </td>
 
 

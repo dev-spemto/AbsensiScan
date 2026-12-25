@@ -36,7 +36,20 @@ $statusColor = [
 
     </div>
 
-    <div class="d-flex gap-2">
+    <div class="d-flex gap-2 flex-wrap">
+
+        @if(auth()->user()?->role === 'admin')
+            <form action="{{ route('presensi.reset-tes') }}"
+                  method="POST"
+                  class="d-inline"
+                  onsubmit="return confirm('Yakin truncate SEMUA data presensi?');">
+                @csrf
+                <button type="submit" class="btn btn-danger">
+                    <i class="fa-solid fa-trash-can"></i>
+                    Reset Data Tes
+                </button>
+            </form>
+        @endif
 
         <a href="{{ route('rekap.index') }}"
            class="btn btn-outline-success">
@@ -456,8 +469,17 @@ $statusColor = [
                     ];
 
                 @endphp
-                
+
                 @forelse($presensis as $index => $presensi)
+
+                @php
+
+                    $siswa = $presensi->siswa;
+                    $fotoSiswa = $siswa?->foto
+                        ? asset('storage/'.$siswa->foto)
+                        : 'https://ui-avatars.com/api/?name='.urlencode($siswa?->nama ?? '-');
+
+                @endphp
 
                 <tr>
 
@@ -469,13 +491,13 @@ $statusColor = [
 
                     <td>
 
-                        {{ \Carbon\Carbon::parse($presensi->tanggal)->format('d-m-Y') }}
+                        {{ $presensi->tanggal ? \Carbon\Carbon::parse($presensi->tanggal)->format('d-m-Y') : '-' }}
 
                     </td>
 
                     <td>
 
-                        {{ substr($presensi->jam_scan,0,5) }}
+                        {{ substr($presensi->jam_scan ?? '',0,5) ?: '-' }}
 
                     </td>
 
@@ -485,9 +507,7 @@ $statusColor = [
 
                             <img
 
-                                src="{{ $presensi->siswa->foto
-                                    ? asset('storage/'.$presensi->siswa->foto)
-                                    : 'https://ui-avatars.com/api/?name='.urlencode($presensi->siswa->nama) }}"
+                                src="{{ $fotoSiswa }}"
 
                                 width="45"
 
@@ -501,14 +521,14 @@ $statusColor = [
 
                                 <div class="fw-semibold">
 
-                                    {{ $presensi->siswa->nama }}
+                                    {{ $siswa?->nama ?? '-' }}
 
                                 </div>
 
                                 <small class="text-muted">
 
                                     NISN :
-                                    {{ $presensi->siswa->nisn }}
+                                    {{ $siswa?->nisn ?? '-' }}
 
                                 </small>
 
@@ -520,7 +540,7 @@ $statusColor = [
 
                     <td>
 
-                        {{ optional($presensi->siswa->kelas)->nama_lengkap }}
+                        {{ $siswa?->kelas?->nama_lengkap ?? '-' }}
 
                     </td>
 
@@ -528,7 +548,7 @@ $statusColor = [
 
                         <span class="badge bg-{{ $warna[$presensi->status] ?? 'secondary' }}">
 
-                            {{ $presensi->status }}
+                            {{ $presensi->status ?? '-' }}
 
                         </span>
 
@@ -536,7 +556,7 @@ $statusColor = [
 
                     <td>
 
-                        {{ optional($presensi->scanner)->nama ?? '-' }}
+                        {{ $presensi->scanner?->nama ?? '-' }}
 
                     </td>
 
@@ -544,7 +564,7 @@ $statusColor = [
 
                         <span class="badge bg-{{ $roleColor[$presensi->scan_by] ?? 'secondary' }}">
 
-                            {{ ucwords(str_replace('_',' ',$presensi->scan_by)) }}
+                            {{ ucwords(str_replace('_',' ',$presensi->scan_by ?? '-')) }}
 
                         </span>
 
@@ -552,7 +572,7 @@ $statusColor = [
 
                     <td>
 
-                        {{ optional($presensi->guru)->nama ?? '-' }}
+                        {{ $presensi->guru?->nama ?? '-' }}
 
                     </td>
 
@@ -560,7 +580,7 @@ $statusColor = [
 
                         <span class="badge bg-dark">
 
-                            {{ $presensi->metode }}
+                            {{ $presensi->metode ?? '-' }}
 
                         </span>
 
@@ -570,7 +590,7 @@ $statusColor = [
 
                         <small>
 
-                            {{ \Illuminate\Support\Str::limit($presensi->device_name,20) }}
+                            {{ \Illuminate\Support\Str::limit($presensi->device_name ?? '-',20) }}
 
                         </small>
 

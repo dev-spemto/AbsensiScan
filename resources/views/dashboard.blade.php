@@ -10,7 +10,7 @@
 
         <h3 class="fw-bold mb-1">
 
-            Selamat {{ $greeting }}, {{ auth()->user()->nama }} 👋
+            Selamat {{ $greeting }}, {{ auth()->user()?->nama ?? 'Pengguna' }} 👋
 
         </h3>
 
@@ -457,15 +457,19 @@
 
                 @if($presensiTerbaru)
 
+                    @php
+                        $siswaTerbaru = $presensiTerbaru->siswa;
+                    @endphp
+
                     <h5 class="fw-bold mb-1">
 
-                        {{ $presensiTerbaru->siswa->nama }}
+                        {{ $siswaTerbaru?->nama ?? '-' }}
 
                     </h5>
 
                     <div class="text-muted mb-3">
 
-                        {{ optional($presensiTerbaru->siswa->kelas)->nama_lengkap }}
+                        {{ $siswaTerbaru?->kelas?->nama_lengkap ?? '-' }}
 
                     </div>
 
@@ -475,13 +479,13 @@
 
                         <br>
 
-                        {{ $presensiTerbaru->jam_scan }}
+                        {{ $presensiTerbaru->jam_scan ?? '-' }}
 
                     </div>
 
                     <span class="badge bg-success fs-6">
 
-                        {{ $presensiTerbaru->status }}
+                        {{ $presensiTerbaru->status ?? '-' }}
 
                     </span>
 
@@ -507,13 +511,13 @@
 
                     <div class="fw-bold">
 
-                        {{ $kelasTeraktif->nama_lengkap }}
+                        {{ $kelasTeraktif->nama_lengkap ?? '-' }}
 
                     </div>
 
                     <small>
 
-                        {{ $kelasTeraktif->hadir_hari_ini }} siswa hadir
+                        {{ $kelasTeraktif->hadir_hari_ini ?? 0 }} siswa hadir
 
                     </small>
 
@@ -666,6 +670,12 @@
 
                         };
 
+                        $siswaItem = $item->siswa;
+                        $fotoItem = $siswaItem?->foto
+                            ? asset('storage/'.$siswaItem->foto)
+                            : asset('images/avatar-default.png');
+                        $scanner = $item->scanner;
+
                     @endphp
 
                     <tr>
@@ -674,7 +684,7 @@
 
                             <strong>
 
-                                {{ $item->jam_scan }}
+                                {{ $item->jam_scan ?? '-' }}
 
                             </strong>
 
@@ -685,20 +695,20 @@
                             <div class="d-flex align-items-center">
 
                                 <img
-                                    src="{{ $item->siswa->foto ? asset('storage/'.$item->siswa->foto) : asset('images/avatar-default.png') }}"
+                                    src="{{ $fotoItem }}"
                                     class="avatar-dashboard me-3">
 
                                 <div>
 
                                     <div class="fw-semibold">
 
-                                        {{ $item->siswa->nama }}
+                                        {{ $siswaItem?->nama ?? '-' }}
 
                                     </div>
 
                                     <small class="text-muted">
 
-                                        {{ $item->siswa->nisn }}
+                                        {{ $siswaItem?->nisn ?? '-' }}
 
                                     </small>
 
@@ -712,7 +722,7 @@
 
                             <span class="badge bg-light text-dark border px-3 py-2">
 
-                                {{ optional($item->siswa->kelas)->nama_lengkap ?? '-' }}
+                                {{ $siswaItem?->kelas?->nama_lengkap ?? '-' }}
 
                             </span>
 
@@ -722,7 +732,7 @@
 
                             <span class="badge rounded-pill bg-{{ $warna }} px-3 py-2">
 
-                                {{ $item->status }}
+                                {{ $item->status ?? '-' }}
 
                             </span>
 
@@ -730,17 +740,17 @@
 
                         <td>
 
-                            @if($item->scanner)
+                            @if($scanner)
 
                                 <div class="fw-semibold">
 
-                                    {{ $item->scanner->nama }}
+                                    {{ $scanner->nama ?? '-' }}
 
                                 </div>
 
                                 <small class="text-muted">
 
-                                    {{ ucwords(str_replace('_',' ',$item->scanner->role)) }}
+                                    {{ $scanner->role ? ucwords(str_replace('_',' ',$scanner->role)) : '-' }}
 
                                 </small>
 

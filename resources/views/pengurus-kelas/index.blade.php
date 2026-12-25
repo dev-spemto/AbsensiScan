@@ -4,7 +4,35 @@
 
 @section('content')
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+@if(session('success'))
+
+<div class="alert alert-success alert-dismissible fade show">
+
+    <i class="fa-solid fa-circle-check me-2"></i>
+
+    {{ session('success') }}
+
+    <button class="btn-close" data-bs-dismiss="alert"></button>
+
+</div>
+
+@endif
+
+@if(session('error'))
+
+<div class="alert alert-danger alert-dismissible fade show">
+
+    <i class="fa-solid fa-circle-xmark me-2"></i>
+
+    {{ session('error') }}
+
+    <button class="btn-close" data-bs-dismiss="alert"></button>
+
+</div>
+
+@endif
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
 
     <div>
 
@@ -23,6 +51,19 @@
         </small>
 
     </div>
+
+    @if(auth()->user()?->role === 'admin')
+        <form action="{{ route('pengurus-kelas.reset-tes') }}"
+              method="POST"
+              class="d-inline"
+              onsubmit="return confirm('Yakin truncate SEMUA data pengurus kelas?');">
+            @csrf
+            <button type="submit" class="btn btn-danger">
+                <i class="fa-solid fa-trash-can"></i>
+                Reset Data Tes
+            </button>
+        </form>
+    @endif
 
 </div>
 
@@ -76,7 +117,7 @@
 
                         <strong>
 
-                            {{ $item->kelas->nama_lengkap }}
+                            {{ $item->kelas?->nama_lengkap ?? '-' }}
 
                         </strong>
 
@@ -86,12 +127,12 @@
 
                         @if($item->ketua)
 
-                            <strong>{{ $item->ketua->nama }}</strong>
+                            <strong>{{ $item->ketua?->nama ?? '-' }}</strong>
 
                             <br>
 
                             <small class="text-muted">
-                                {{ optional($item->ketuaUser)->username }}
+                                {{ $item->ketuaUser?->username ?? '-' }}
                             </small>
 
                         @else
@@ -106,13 +147,13 @@
 
                         @if($item->wakil)
 
-                            <strong>{{ $item->wakil->nama }}</strong>
+                            <strong>{{ $item->wakil?->nama ?? '-' }}</strong>
 
                             <br>
 
                             <small class="text-muted">
 
-                                {{ optional($item->wakilUser)->username }}
+                                {{ $item->wakilUser?->username ?? '-' }}
 
                             </small>
 
@@ -128,13 +169,13 @@
 
                         @if($item->sekretaris)
 
-                            <strong>{{ $item->sekretaris->nama }}</strong>
+                            <strong>{{ $item->sekretaris?->nama ?? '-' }}</strong>
 
                             <br>
 
                             <small class="text-muted">
 
-                                {{ optional($item->sekretarisUser)->username }}
+                                {{ $item->sekretarisUser?->username ?? '-' }}
 
                             </small>
 

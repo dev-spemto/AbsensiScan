@@ -63,7 +63,7 @@
                                 value="{{ $user->id }}"
                                 @selected(request('user')==$user->id)>
 
-                                {{ $user->nama }}
+                                {{ $user->nama ?? '-' }}
 
                             </option>
 
@@ -186,7 +186,7 @@
 
                         <strong>
 
-                            {{ $log->created_at->format('d M Y') }}
+                            {{ $log->created_at?->format('d M Y') ?? '-' }}
 
                         </strong>
 
@@ -194,7 +194,7 @@
 
                         <small class="text-muted">
 
-                            {{ $log->created_at->format('H:i:s') }}
+                            {{ $log->created_at?->format('H:i:s') ?? '-' }}
 
                         </small>
 
@@ -202,7 +202,7 @@
 
                     <td>
 
-                        {{ $log->user->nama ?? '-' }}
+                        {{ $log->user?->nama ?? '-' }}
 
                     </td>
 

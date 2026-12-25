@@ -65,6 +65,11 @@
 
 @section('content')
 
+@php
+    $namaSiswa = $siswa->nama ?? '-';
+    $namaKelas = $siswa->kelas?->nama_lengkap ?? '-';
+@endphp
+
 <div class="d-flex justify-content-between align-items-center mb-4 no-print">
 
     <div>
@@ -149,7 +154,7 @@
                 @else
 
                     <img
-                        src="https://ui-avatars.com/api/?name={{ urlencode($siswa->nama) }}&background=198754&color=fff&size=200"
+                        src="https://ui-avatars.com/api/?name={{ urlencode($namaSiswa) }}&background=198754&color=fff&size=200"
                         width="180"
                         height="180"
                         class="rounded-circle border border-3 border-success mb-3"
@@ -159,13 +164,13 @@
 
                 <h4 class="fw-bold mb-1">
 
-                    {{ $siswa->nama }}
+                    {{ $namaSiswa }}
 
                 </h4>
 
                 <p class="text-muted mb-3">
 
-                    {{ $siswa->kelas->nama_lengkap }}
+                    {{ $namaKelas }}
 
                 </p>
 
@@ -220,7 +225,7 @@
 
                         <th width="180">NIS</th>
 
-                        <td>{{ $siswa->nis }}</td>
+                        <td>{{ $siswa->nis ?? '-' }}</td>
 
                     </tr>
 
@@ -228,7 +233,7 @@
 
                         <th>NISN</th>
 
-                        <td>{{ $siswa->nisn }}</td>
+                        <td>{{ $siswa->nisn ?? '-' }}</td>
 
                     </tr>
 
@@ -236,7 +241,7 @@
 
                         <th>Nama Lengkap</th>
 
-                        <td>{{ $siswa->nama }}</td>
+                        <td>{{ $namaSiswa }}</td>
 
                     </tr>
 
@@ -244,7 +249,7 @@
 
                         <th>Kelas</th>
 
-                        <td>{{ $siswa->kelas->nama_lengkap }}</td>
+                        <td>{{ $namaKelas }}</td>
 
                     </tr>
 
@@ -252,7 +257,7 @@
 
                         <th>Tempat Lahir</th>
 
-                        <td>{{ $siswa->tempat_lahir }}</td>
+                        <td>{{ $siswa->tempat_lahir ?? '-' }}</td>
 
                     </tr>
 
@@ -262,7 +267,7 @@
 
                         <td>
 
-                            {{ \Carbon\Carbon::parse($siswa->tanggal_lahir)->translatedFormat('d F Y') }}
+                            {{ $siswa->tanggal_lahir ? \Carbon\Carbon::parse($siswa->tanggal_lahir)->translatedFormat('d F Y') : '-' }}
 
                         </td>
 
@@ -274,9 +279,13 @@
 
                         <td>
 
-                            {{ $siswa->jenis_kelamin == 'L'
-                                ? 'Laki-laki'
-                                : 'Perempuan' }}
+                            @if($siswa->jenis_kelamin === 'L')
+                                Laki-laki
+                            @elseif($siswa->jenis_kelamin === 'P')
+                                Perempuan
+                            @else
+                                -
+                            @endif
 
                         </td>
 
@@ -286,7 +295,7 @@
 
                         <th>Alamat</th>
 
-                        <td>{{ $siswa->alamat }}</td>
+                        <td>{{ $siswa->alamat ?? '-' }}</td>
 
                     </tr>
 
@@ -326,13 +335,13 @@
 
             <div class="text-muted mt-2 no-print">
 
-                {{ $siswa->nama }}
+                {{ $namaSiswa }}
 
             </div>
 
             <div class="text-muted no-print">
 
-                {{ $siswa->kelas->nama_lengkap }}
+                {{ $namaKelas }}
 
             </div>
 

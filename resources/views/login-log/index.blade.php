@@ -106,35 +106,46 @@
 
             @forelse($logs as $log)
 
+                @php
+                    $loginAt = $log->login_at;
+                    if ($loginAt && !($loginAt instanceof \Carbon\CarbonInterface)) {
+                        try {
+                            $loginAt = \Carbon\Carbon::parse($loginAt);
+                        } catch (\Throwable $e) {
+                            $loginAt = null;
+                        }
+                    }
+                @endphp
+
                 <tr>
 
                     <td>
 
-                        {{ $log->login_at->format('d/m/Y H:i') }}
+                        {{ $loginAt?->format('d/m/Y H:i') ?? '-' }}
 
                     </td>
 
                     <td>
 
-                        {{ $log->nama }}
+                        {{ $log->nama ?? '-' }}
 
                     </td>
 
                     <td>
 
-                        {{ $log->username }}
+                        {{ $log->username ?? '-' }}
 
                     </td>
 
                     <td>
 
-                        {{ ucfirst(str_replace('_',' ',$log->role)) }}
+                        {{ $log->role ? ucfirst(str_replace('_',' ',$log->role)) : '-' }}
 
                     </td>
 
                     <td>
 
-                        @if($log->status == 'berhasil')
+                        @if($log->status === 'berhasil')
 
                             <span class="badge bg-success">
 
@@ -156,7 +167,7 @@
 
                     <td>
 
-                        {{ $log->ip_address }}
+                        {{ $log->ip_address ?? '-' }}
 
                     </td>
 

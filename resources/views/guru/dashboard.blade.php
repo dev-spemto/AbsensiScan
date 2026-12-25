@@ -21,7 +21,7 @@ Dashboard Guru
 
 <h3>
 Selamat datang,
-{{ $guru->nama ?? 'Guru' }}
+{{ $guru?->nama ?? 'Guru' }}
 </h3>
 
 <hr>
@@ -66,11 +66,11 @@ Riwayat Presensi
 <tr>
 
 <td>
-{{ $item->siswa->nama ?? '-' }}
+{{ $item->siswa?->nama ?? '-' }}
 </td>
 
 <td>
-{{ $item->siswa->kelas->nama ?? '-' }}
+{{ $item->siswa?->kelas?->nama ?? '-' }}
 </td>
 
 <td>

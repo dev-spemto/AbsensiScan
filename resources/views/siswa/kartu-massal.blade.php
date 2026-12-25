@@ -26,40 +26,44 @@
 
 
 /* =========================================================
-   GRID KARTU
+   GRID KARTU (3 KOLOM x 3 BARIS = 9 KARTU VERTIKAL / A4)
 ========================================================= */
 
 .kartu-grid {
     display: grid;
-    grid-template-columns: repeat(2, 85.6mm);
-    grid-template-rows: repeat(4, 54mm);
+    grid-template-columns: repeat(3, 54mm);
+    grid-template-rows: repeat(3, 85.6mm);
 
-    column-gap: 8mm;
-    row-gap: 5mm;
+    column-gap: 6mm;
+    row-gap: 6mm;
 
     justify-content: center;
 }
 
 
 /* =========================================================
-   KARTU
+   KARTU VERTIKAL (STANDAR LANYARD CR80: 54mm x 85.6mm)
 ========================================================= */
 
 .kartu {
     position: relative;
 
-    width: 85.6mm;
-    height: 54mm;
+    width: 54mm;
+    height: 85.6mm;
 
+    padding: 3.5mm 3mm 2.5mm;
     box-sizing: border-box;
     overflow: hidden;
 
     background: #ffffff;
 
     border: 0.3mm solid #999;
-    border-radius: 4mm;
+    border-radius: 3mm;
 
-    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
 
     break-inside: avoid;
     page-break-inside: avoid;
@@ -72,83 +76,57 @@
 
 .kartu-header {
     display: flex;
+    flex-direction: column;
     align-items: center;
-
-    gap: 3mm;
-
-    padding: 3mm 4mm 0;
+    gap: 1mm;
+    width: 100%;
+    margin-bottom: 2.5mm;
 }
-
 
 .kartu-logo {
-    width: 8mm;
-
-    font-size: 6mm;
+    font-size: 5mm;
+    line-height: 1;
     color: #adb5bd;
-
-    flex-shrink: 0;
 }
 
-
 .kartu-sekolah {
-    font-size: 3.8mm;
+    font-size: 2.7mm;
     font-weight: 800;
-
-    line-height: 1.05;
-
+    line-height: 1.15;
     color: #172033;
 }
 
-
 .kartu-judul {
-    margin-top: 1mm;
-
-    font-size: 2.4mm;
+    font-size: 2.2mm;
     font-weight: 700;
-
     color: #198754;
+    letter-spacing: 0.2mm;
 }
 
 
 /* =========================================================
-   BODY KARTU
+   FOTO (DI TENGAH)
 ========================================================= */
 
-.kartu-body {
-    display: flex;
-    align-items: flex-start;
-
-    gap: 4mm;
-
-    margin-top: 3mm;
-
-    padding: 0 4mm;
+.kartu-foto-wrapper {
+    margin-bottom: 2.5mm;
 }
-
-
-/* =========================================================
-   FOTO
-========================================================= */
 
 .kartu-foto {
-    width: 25mm;
-    height: 29mm;
+    width: 22mm;
+    height: 22mm;
 
     object-fit: cover;
 
-    border-radius: 2mm;
+    border-radius: 50%;
     border: 0.4mm solid #198754;
-
-    flex-shrink: 0;
 }
 
-
 .kartu-foto-default {
-    width: 25mm;
-    height: 29mm;
+    width: 22mm;
+    height: 22mm;
 
-    border-radius: 2mm;
-
+    border-radius: 50%;
     background: #e9ecef;
 
     display: flex;
@@ -156,10 +134,8 @@
     justify-content: center;
 
     color: #198754;
-
-    font-size: 10mm;
-
-    flex-shrink: 0;
+    font-size: 9mm;
+    border: 0.4mm solid #198754;
 }
 
 
@@ -168,101 +144,57 @@
 ========================================================= */
 
 .kartu-data {
-    flex: 1;
-
-    min-width: 0;
-
-    overflow: hidden;
-
-    padding-right: 1mm;
+    width: 100%;
+    margin-bottom: auto;
+    padding: 0 1mm;
+    box-sizing: border-box;
 }
-
 
 .kartu-nama {
-    font-size: 3.6mm;
+    font-size: 2.9mm;
     font-weight: 800;
+    line-height: 1.15;
+    color: #172033;
+    margin-bottom: 1.2mm;
 
-    margin-bottom: 2mm;
-
-    line-height: 1.1;
-
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
 }
 
-
-.kartu-row {
-    display: flex;
-
-    font-size: 2.5mm;
-
-    margin-bottom: 1.5mm;
-
-    line-height: 1.1;
+.kartu-meta {
+    font-size: 2.2mm;
+    color: #495057;
+    line-height: 1.3;
 }
 
-
-.kartu-label {
-    width: 13mm;
-
-    flex-shrink: 0;
-
-    font-weight: 700;
-}
-
-
-.kartu-value {
-    flex: 1;
-
-    min-width: 0;
-
-    overflow: hidden;
-
-    white-space: nowrap;
-    text-overflow: ellipsis;
+.kartu-meta strong {
+    color: #172033;
 }
 
 
 /* =========================================================
-   BARCODE
+   QR CODE (PROPORSIONAL & TIDAK TERPOTONG)
 ========================================================= */
 
 .kartu-barcode {
-    position: absolute;
-
-    right: 4mm;
-    bottom: 3mm;
-
-    width: 31mm;
-
-    text-align: center;
-
-    z-index: 5;
-
-    background: #fff;
+    width: 24mm;
+    height: 24mm;
+    margin: 1.5mm auto 1mm;
+    padding: 1mm;
+    background: #ffffff;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
-
 
 .kartu-barcode img {
     display: block;
-
-    width: 31mm;
-    height: auto;
-
-    margin: 0 auto;
-}
-
-
-.kartu-barcode-number {
-    margin-top: 0.8mm;
-
-    font-size: 2.2mm;
-    font-weight: 800;
-
-    letter-spacing: 0.45mm;
-
-    line-height: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 
@@ -271,16 +203,10 @@
 ========================================================= */
 
 .kartu-footer {
-    position: absolute;
-
-    left: 4mm;
-    bottom: 2.5mm;
-
-    font-size: 1.8mm;
-
+    font-size: 1.7mm;
     color: #6c757d;
-
-    z-index: 6;
+    width: 100%;
+    margin-top: 0.5mm;
 }
 
 
@@ -295,17 +221,12 @@
         margin: 10mm;
     }
 
-
     html,
     body {
         margin: 0 !important;
         padding: 0 !important;
-
         background: #fff !important;
     }
-
-
-    /* Sembunyikan elemen aplikasi */
 
     .sidebar,
     .topbar,
@@ -313,118 +234,63 @@
         display: none !important;
     }
 
-
-    /* Area konten */
-
-    .content {
-        width: 100% !important;
-
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-
+    .content,
     .page {
+        width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
     }
-
-
-    /* =====================================================
-       KERTAS A4 SAAT PRINT
-    ===================================================== */
 
     .kartu-sheet {
         width: 190mm;
         height: 277mm;
-
         min-height: 277mm;
-
         margin: 0;
         padding: 0;
-
         page-break-after: always;
         break-after: page;
     }
-
 
     .kartu-sheet:last-child {
         page-break-after: auto;
         break-after: auto;
     }
 
-
-    /* =====================================================
-       GRID PRINT
-    ===================================================== */
-
     .kartu-grid {
         display: grid;
-
-        grid-template-columns: repeat(2, 85.6mm);
-        grid-template-rows: repeat(4, 54mm);
-
-        column-gap: 8mm;
-        row-gap: 5mm;
-
+        grid-template-columns: repeat(3, 54mm);
+        grid-template-rows: repeat(3, 85.6mm);
+        column-gap: 6mm;
+        row-gap: 6mm;
         justify-content: center;
     }
 
-
-    /* =====================================================
-       KARTU PRINT
-    ===================================================== */
-
     .kartu {
-        width: 85.6mm;
-        height: 54mm;
-
+        width: 54mm;
+        height: 85.6mm;
         box-sizing: border-box;
-
         box-shadow: none;
-
         border: 0.3mm solid #999;
-        border-radius: 4mm;
-
+        border-radius: 3mm;
         break-inside: avoid;
         page-break-inside: avoid;
     }
 
-
-    /* Pastikan barcode tidak hilang saat print */
-
     .kartu-barcode {
-        position: absolute;
-
-        right: 4mm;
-        bottom: 3mm;
-
-        width: 31mm;
-
-        display: block !important;
-
-        background: #fff;
+        display: flex !important;
     }
-
 
     .kartu-barcode img {
         display: block !important;
-
-        width: 31mm;
-        height: auto;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
     }
-
-
-    .kartu-barcode-number {
-        display: block !important;
-    }
-
-
-    /* Jangan pecah kartu */
 
     .kartu,
     .kartu-header,
-    .kartu-body,
+    .kartu-foto-wrapper,
+    .kartu-data,
     .kartu-barcode,
     .kartu-footer {
         break-inside: avoid;
@@ -443,50 +309,32 @@
     <div class="d-flex justify-content-between align-items-center">
 
         <div>
-
             <h3 class="fw-bold mb-1">
-
                 <i class="fa-solid fa-id-card text-success"></i>
-
                 Cetak Kartu Pelajar
-
             </h3>
-
             <small class="text-muted">
-
-                {{ $siswas->count() }} siswa aktif
-
+                {{ $siswas->count() }} siswa aktif • Ukuran Vertikal Lanyard (54 × 85.6 mm)
             </small>
-
         </div>
 
         <div>
-
-            <a href="{{ route('siswa.index') }}"
-               class="btn btn-secondary">
-
+            <a href="{{ route('siswa.index') }}" class="btn btn-secondary">
                 <i class="fa-solid fa-arrow-left"></i>
-
                 Kembali
-
             </a>
 
-            <button onclick="window.print()"
-                    class="btn btn-dark">
-
+            <button onclick="window.print()" class="btn btn-dark">
                 <i class="fa-solid fa-print"></i>
-
                 Cetak Semua
-
             </button>
-
         </div>
 
     </div>
 
 </div>
 
-@foreach($siswas->chunk(8) as $kelompok)
+@forelse($siswas->chunk(9) as $kelompok)
 
     <div class="kartu-sheet">
 
@@ -494,111 +342,63 @@
 
             @foreach($kelompok as $siswa)
 
+                @php
+                    $namaSiswa = $siswa->nama ?? '-';
+                    $nisSiswa = $siswa->nis ?? '-';
+                    $nisnSiswa = $siswa->nisn ?? '-';
+                    $namaKelas = $siswa->kelas?->nama_lengkap ?? '-';
+                @endphp
+
                 <div class="kartu">
 
                     {{-- HEADER --}}
-
                     <div class="kartu-header">
-
                         <div class="kartu-logo">
                             <i class="fa-solid fa-school"></i>
                         </div>
-
-                        <div>
-
-                            <div class="kartu-sekolah">
-                                SMP MUHAMMADIYAH TONJONG
-                            </div>
-
-                            <div class="kartu-judul">
-                                KARTU PELAJAR
-                            </div>
-
+                        <div class="kartu-sekolah">
+                            SMP MUHAMMADIYAH TONJONG
                         </div>
-
+                        <div class="kartu-judul">
+                            KARTU PELAJAR
+                        </div>
                     </div>
 
-
-                    {{-- BODY --}}
-
-                    <div class="kartu-body">
-
+                    {{-- FOTO --}}
+                    <div class="kartu-foto-wrapper">
                         @if($siswa->foto)
-
                             <img
                                 src="{{ asset('storage/'.$siswa->foto) }}"
                                 class="kartu-foto"
-                                alt="{{ $siswa->nama }}">
-
+                                alt="{{ $namaSiswa }}">
                         @else
-
                             <div class="kartu-foto-default">
-
                                 <i class="fa-solid fa-user"></i>
-
                             </div>
-
                         @endif
-
-
-                        <div class="kartu-data">
-
-                            <div class="kartu-nama">
-                                {{ $siswa->nama }}
-                            </div>
-
-                            <div class="kartu-row">
-                                <div class="kartu-label">NIS</div>
-                                <div class="kartu-value">
-                                    {{ $siswa->nis }}
-                                </div>
-                            </div>
-
-                            <div class="kartu-row">
-                                <div class="kartu-label">NISN</div>
-                                <div class="kartu-value">
-                                    {{ $siswa->nisn }}
-                                </div>
-                            </div>
-
-                            <div class="kartu-row">
-                                <div class="kartu-label">Kelas</div>
-                                <div class="kartu-value">
-                                    {{ $siswa->kelas->nama_lengkap }}
-                                </div>
-                            </div>
-
-                            <div class="kartu-row">
-                                <div class="kartu-label">JK</div>
-                                <div class="kartu-value">
-                                    {{ $siswa->jenis_kelamin == 'L' ? 'L' : 'P' }}
-                                </div>
-                            </div>
-
-                        </div>
-
                     </div>
 
+                    {{-- DATA SISWA --}}
+                    <div class="kartu-data">
+                        <div class="kartu-nama">
+                            {{ $namaSiswa }}
+                        </div>
+                        <div class="kartu-meta">
+                            <div>NIS: <strong>{{ $nisSiswa }}</strong> • Kelas: <strong>{{ $namaKelas }}</strong></div>
+                            <div>NISN: <strong>{{ $nisnSiswa }}</strong></div>
+                        </div>
+                    </div>
 
-                    {{-- BARCODE --}}
-
+                    {{-- QR CODE --}}
                     <div class="kartu-barcode">
-
                         @if($siswa->nisn)
-
                             <img
                                 src="{{ asset('storage/barcodes/siswa/' . $siswa->nisn . '.png') }}"
-                                alt="Barcode {{ $siswa->nisn }}">
-
-                            <div class="kartu-barcode-number">
-                                {{ $siswa->nisn }}
-                            </div>
-
+                                alt="QR Code {{ $nisnSiswa }}">
                         @endif
-
                     </div>
 
-
+                    {{-- FOOTER --}}
                     <div class="kartu-footer">
                         Berlaku selama menjadi siswa
                     </div>
@@ -611,6 +411,12 @@
 
     </div>
 
-@endforeach
+@empty
+
+    <div class="alert alert-warning">
+        Belum ada siswa aktif untuk dicetak.
+    </div>
+
+@endforelse
 
 @endsection

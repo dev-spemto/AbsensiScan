@@ -37,7 +37,9 @@
             --border: #e5e7eb;
         }
 
-        * {
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
         }
 
@@ -476,6 +478,11 @@
 
 <body>
 
+@php
+    $authUser = auth()->user();
+    $authRole = $authUser?->role;
+@endphp
+
 <div class="app">
 
     {{-- =========================================================
@@ -538,7 +545,7 @@
              DATA MASTER
         ====================================================== --}}
 
-        @if(auth()->user()->isAdmin())
+        @if($authUser?->isAdmin())
 
             <div class="menu-section">
 
@@ -590,7 +597,7 @@
              PRESENSI
         ====================================================== --}}
 
-        @if(auth()->user()->isPetugasPresensi())
+        @if($authUser?->isPetugasPresensi())
 
             <div class="menu-section">
 
@@ -626,7 +633,7 @@
              REKAP
         ====================================================== --}}
 
-        @if(auth()->user()->isGuruAtauAdmin())
+        @if($authUser?->isGuruAtauAdmin())
 
             <div class="menu-section">
 
@@ -662,7 +669,7 @@
              SISTEM
         ====================================================== --}}
 
-        @if(auth()->user()->isAdmin())
+        @if($authUser?->isAdmin())
 
             <div class="menu-section">
 
@@ -721,11 +728,11 @@
                     <div>
 
                         <div class="user-name">
-                            {{ auth()->user()->nama }}
+                            {{ $authUser?->nama ?? 'Pengguna' }}
                         </div>
 
                         <div class="user-role">
-                            {{ ucfirst(str_replace('_', ' ', auth()->user()->role)) }}
+                            {{ $authRole ? ucfirst(str_replace('_', ' ', $authRole)) : '-' }}
                         </div>
 
                     </div>
@@ -806,7 +813,7 @@
                 <i class="fa-solid fa-user"></i>
 
                 <span>
-                    {{ auth()->user()->nama }}
+                    {{ $authUser?->nama ?? 'Pengguna' }}
                 </span>
 
             </div>

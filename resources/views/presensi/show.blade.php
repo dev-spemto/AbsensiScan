@@ -4,6 +4,10 @@
 
 @section('content')
 
+@php
+    $siswa = $presensi->siswa;
+@endphp
+
 <div class="d-flex justify-content-between align-items-center mb-4">
 
     <div>
@@ -61,32 +65,32 @@
 
             <tr>
                 <th width="220">Nama Siswa</th>
-                <td>{{ $presensi->siswa->nama }}</td>
+                <td>{{ $siswa?->nama ?? '-' }}</td>
             </tr>
 
             <tr>
                 <th>Kelas</th>
-                <td>{{ optional($presensi->siswa->kelas)->nama_lengkap ?? '-' }}</td>
+                <td>{{ $siswa?->kelas?->nama_lengkap ?? '-' }}</td>
             </tr>
 
             <tr>
                 <th>Guru</th>
-                <td>{{ optional($presensi->guru)->nama ?? '-' }}</td>
+                <td>{{ $presensi->guru?->nama ?? '-' }}</td>
             </tr>
 
             <tr>
                 <th>Tahun Ajaran</th>
-                <td>{{ optional($presensi->tahunAjaran)->tahun ?? '-' }}</td>
+                <td>{{ $presensi->tahunAjaran?->tahun ?? '-' }}</td>
             </tr>
 
             <tr>
                 <th>Tanggal</th>
-                <td>{{ \Carbon\Carbon::parse($presensi->tanggal)->translatedFormat('d F Y') }}</td>
+                <td>{{ $presensi->tanggal ? \Carbon\Carbon::parse($presensi->tanggal)->translatedFormat('d F Y') : '-' }}</td>
             </tr>
 
             <tr>
                 <th>Jam Scan</th>
-                <td>{{ $presensi->jam_scan }}</td>
+                <td>{{ $presensi->jam_scan ?? '-' }}</td>
             </tr>
 
             <tr>
@@ -108,7 +112,7 @@
 
                     <span class="badge rounded-pill bg-{{ $warna[$presensi->status] ?? 'secondary' }} px-3 py-2">
 
-                        {{ $presensi->status }}
+                        {{ $presensi->status ?? '-' }}
 
                     </span>
 
@@ -118,7 +122,7 @@
 
             <tr>
                 <th>Metode</th>
-                <td>{{ $presensi->metode }}</td>
+                <td>{{ $presensi->metode ?? '-' }}</td>
             </tr>
 
             <tr>

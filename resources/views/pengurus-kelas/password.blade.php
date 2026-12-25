@@ -24,7 +24,7 @@
 
                     <strong>Kelas :</strong>
 
-                    {{ $pengurus->kelas->nama_lengkap }}
+                    {{ $pengurus->kelas?->nama_lengkap ?? '-' }}
 
                     <hr>
 
@@ -56,7 +56,7 @@
                         <input
                             type="text"
                             class="form-control mb-2"
-                            value="{{ optional($pengurus->ketuaUser)->username }}"
+                            value="{{ $pengurus->ketuaUser?->username ?? '-' }}"
                             readonly>
 
                         <input
@@ -80,7 +80,7 @@
                         <input
                             type="text"
                             class="form-control mb-2"
-                            value="{{ optional($pengurus->wakilUser)->username }}"
+                            value="{{ $pengurus->wakilUser?->username ?? '-' }}"
                             readonly>
 
                         <input
@@ -104,7 +104,7 @@
                         <input
                             type="text"
                             class="form-control mb-2"
-                            value="{{ optional($pengurus->sekretarisUser)->username }}"
+                            value="{{ $pengurus->sekretarisUser?->username ?? '-' }}"
                             readonly>
 
                         <input

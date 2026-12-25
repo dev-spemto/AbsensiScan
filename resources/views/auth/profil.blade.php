@@ -4,6 +4,10 @@
 
 @section('content')
 
+@php
+    $user = auth()->user();
+@endphp
+
 <div class="card border-0 shadow-sm">
 
     <div class="card-header bg-success text-white">
@@ -28,7 +32,7 @@
 
                 <td>
 
-                    {{ auth()->user()->nama }}
+                    {{ $user?->nama ?? '-' }}
 
                 </td>
 
@@ -44,7 +48,7 @@
 
                 <td>
 
-                    {{ auth()->user()->username }}
+                    {{ $user?->username ?? '-' }}
 
                 </td>
 
@@ -60,13 +64,13 @@
 
                 <td>
 
-                    {{ ucfirst(str_replace('_',' ',auth()->user()->role)) }}
+                    {{ $user?->role ? ucfirst(str_replace('_',' ',$user->role)) : '-' }}
 
                 </td>
 
             </tr>
 
-            @if(auth()->user()->siswa)
+            @if($user?->siswa)
 
             <tr>
 
@@ -78,7 +82,7 @@
 
                 <td>
 
-                    {{ auth()->user()->siswa->kelas->nama_lengkap ?? '-' }}
+                    {{ $user->siswa?->kelas?->nama_lengkap ?? '-' }}
 
                 </td>
 
@@ -88,7 +92,7 @@
 
         </table>
 
-        @if(auth()->user()->isAdmin())
+        @if($user?->isAdmin())
 
         <a href="{{ route('password.edit') }}"
             class="btn btn-success">

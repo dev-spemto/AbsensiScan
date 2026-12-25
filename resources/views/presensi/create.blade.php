@@ -98,7 +98,7 @@
 
                 <h3 class="mb-1">
 
-                    {{ $pengaturan->nama_sekolah ?? 'Nama Sekolah' }}
+                    {{ $pengaturan?->nama_sekolah ?? 'Nama Sekolah' }}
 
                 </h3>
 
@@ -107,7 +107,7 @@
                     Tahun Ajaran :
                     <strong>
 
-                        {{ $tahunAjaran->nama ?? '-' }}
+                        {{ $tahunAjaran?->nama ?? '-' }}
 
                     </strong>
 
@@ -117,11 +117,11 @@
 
                     Jam Scan
 
-                    {{ $pengaturan->scan_mulai }}
+                    {{ $pengaturan?->scan_mulai ?? '--:--' }}
 
                     -
 
-                    {{ $pengaturan->scan_selesai }}
+                    {{ $pengaturan?->scan_selesai ?? '--:--' }}
 
                 </div>
 
@@ -195,55 +195,53 @@
                     placeholder="Tempel barcode di sini">
 
                 <div class="mt-3 text-center">
-                    
+
                     <small class="text-muted">
-                        
+
                         Scanner siap digunakan...
-                
+
                     </small>
-                
+
                 </div>
 
             </div>
 
         </div>
 
-                    <hr>
+        <hr>
 
-            <div id="hasilScan" class="text-center bg-white rounded-4 p-4 shadow-sm">
+        <div id="hasilScan" class="text-center bg-white rounded-4 p-4 shadow-sm">
 
-                <img id="fotoSiswa"
-                    src="https://ui-avatars.com/api/?name=Siswa&size=220"
-                    alt="Foto Siswa">
+            <img id="fotoSiswa"
+                src="https://ui-avatars.com/api/?name=Siswa&size=220"
+                alt="Foto Siswa">
 
-                <h3 id="namaSiswa" class="mt-4 mb-1">
+            <h3 id="namaSiswa" class="mt-4 mb-1">
 
-                    Menunggu Scan...
+                Menunggu Scan...
 
-                </h3>
+            </h3>
 
-                <div id="kelasSiswa" class="text-secondary mb-3">
+            <div id="kelasSiswa" class="text-secondary mb-3">
 
-                    -
+                -
 
-                </div>
+            </div>
 
-                <span id="statusSiswa"
-                    class="badge bg-secondary px-4 py-2 fs-6">
+            <span id="statusSiswa"
+                class="badge bg-secondary px-4 py-2 fs-6">
 
-                    SIAP SCAN
+                SIAP SCAN
 
-                </span>
+            </span>
 
-                <div class="mt-4">
+            <div class="mt-4">
 
-                    <strong id="jamScan">
+                <strong id="jamScan">
 
-                        --:--
+                    --:--
 
-                    </strong>
-
-                </div>
+                </strong>
 
             </div>
 
@@ -283,6 +281,8 @@
 
                             <th>Jam</th>
 
+                            <th>Foto</th>
+
                             <th>Nama</th>
 
                             <th>Kelas</th>
@@ -299,20 +299,25 @@
 
                         @forelse($riwayat as $item)
 
+                        @php
+                            $siswa = $item->siswa;
+                            $namaSiswa = $siswa?->nama ?? '-';
+                        @endphp
+
                         <tr>
 
                             <td>
 
-                                {{ substr($item->jam_scan,0,5) }}
+                                {{ substr($item->jam_scan ?? '',0,5) ?: '-' }}
 
                             </td>
 
                             <td>
 
                                 <img
-                                    src="{{ $item->siswa->foto
-                                        ? asset('storage/'.$item->siswa->foto)
-                                        : 'https://ui-avatars.com/api/?name='.urlencode($item->siswa->nama) }}"
+                                    src="{{ $siswa?->foto
+                                        ? asset('storage/'.$siswa->foto)
+                                        : 'https://ui-avatars.com/api/?name='.urlencode($siswa?->nama ?? 'Siswa') }}"
                                     width="45"
                                     height="45"
                                     class="rounded-circle border">
@@ -323,7 +328,7 @@
 
                                 <strong>
 
-                                    {{ $item->siswa->nama }}
+                                    {{ $namaSiswa }}
 
                                 </strong>
 
@@ -331,7 +336,7 @@
 
                             <td>
 
-                                {{ $item->siswa->kelas->nama_lengkap }}
+                                {{ $siswa?->kelas?->nama_lengkap ?? '-' }}
 
                             </td>
 
@@ -385,7 +390,7 @@
 
                                     <strong>
 
-                                        {{ optional($item->scanner)->nama ?? '-' }}
+                                        {{ $item->scanner?->nama ?? '-' }}
 
                                     </strong>
 
@@ -393,7 +398,7 @@
 
                                     <span class="badge bg-{{ $roleColor[$item->scan_by] ?? 'secondary' }}">
 
-                                        {{ ucwords(str_replace('_',' ',$item->scan_by)) }}
+                                        {{ ucwords(str_replace('_',' ',$item->scan_by ?? '-')) }}
 
                                     </span>
 
@@ -554,12 +559,12 @@ function tampilkanData(data){
 
     kelas.innerHTML = data.kelas;
 
-    jam.innerHTML = data.jam.substring(0,5);
+    jam.innerHTML = (data.jam ?? '--:--').substring(0,5);
 
     let warna = 'secondary';
 
     switch(data.status){
-        
+
         case 'Hadir':
             warna = 'success';
             break;
@@ -591,8 +596,6 @@ function tampilkanData(data){
     status.innerHTML = data.status;
 
     const hasil = document.getElementById('hasilScan');
-
-    console.log(data.status);
 
     hasil.className = 'text-center rounded-4 p-4 shadow';
 
@@ -637,25 +640,25 @@ function tampilkanData(data){
     }
 
     audioSuccess.currentTime = 0;
-    
+
     audioSuccess.play();
-    
+
     hasil.classList.remove('scan-success');
-    
+
     void hasil.offsetWidth;
-    
+
     hasil.classList.add('scan-success');
-    
+
     Swal.fire({
-    icon:'success',
-    title:'Presensi Berhasil',
-    html:`
-        <strong>${data.nama}</strong><br>
-        ${data.kelas}<br><br>
-        Status : <b>${data.status}</b>
-    `,
-    timer:1800,
-    showConfirmButton:false
+        icon:'success',
+        title:'Presensi Berhasil',
+        html:`
+            <strong>${data.nama}</strong><br>
+            ${data.kelas}<br><br>
+            Status : <b>${data.status}</b>
+        `,
+        timer:1800,
+        showConfirmButton:false
     });
 
     let tbody = document.getElementById('tbodyRiwayat');
@@ -671,7 +674,9 @@ function tampilkanData(data){
 
         <tr>
 
-            <td>${data.jam.substring(0,5)}</td>
+            <td>${(data.jam ?? '--:--').substring(0,5)}</td>
+
+            <td></td>
 
             <td>${data.nama}</td>
 
@@ -686,6 +691,8 @@ function tampilkanData(data){
                 </span>
 
             </td>
+
+            <td>-</td>
 
         </tr>
 

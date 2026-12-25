@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
     <div>
 
@@ -24,7 +24,36 @@
 
     </div>
 
+    @if(auth()->user()?->role === 'admin')
+        <form action="{{ route('presensi.reset-tes') }}"
+              method="POST"
+              class="d-inline"
+              onsubmit="return confirm('Yakin truncate SEMUA data presensi?');">
+            @csrf
+            <button type="submit" class="btn btn-danger">
+                <i class="fa-solid fa-trash-can me-1"></i>
+                Reset Data Tes
+            </button>
+        </form>
+    @endif
+
 </div>
+
+@if(session('success'))
+<div class="alert alert-success alert-dismissible fade show">
+    <i class="fa-solid fa-circle-check me-2"></i>
+    {{ session('success') }}
+    <button class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+@endif
+
+@if(session('error'))
+<div class="alert alert-danger alert-dismissible fade show">
+    <i class="fa-solid fa-circle-xmark me-2"></i>
+    {{ session('error') }}
+    <button class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+@endif
 
 {{-- Statistik --}}
 
@@ -523,6 +552,15 @@
 
             @forelse($presensis as $index => $presensi)
 
+            @php
+
+                $siswa = $presensi->siswa;
+                $fotoSiswa = $siswa?->foto
+                    ? asset('storage/'.$siswa->foto)
+                    : 'https://ui-avatars.com/api/?name='.urlencode($siswa?->nama ?? '-');
+
+            @endphp
+
             <tr>
 
                 <td>
@@ -533,13 +571,13 @@
 
                 <td>
 
-                    {{ \Carbon\Carbon::parse($presensi->tanggal)->format('d-m-Y') }}
+                    {{ $presensi->tanggal ? \Carbon\Carbon::parse($presensi->tanggal)->format('d-m-Y') : '-' }}
 
                 </td>
 
                 <td>
 
-                    {{ substr($presensi->jam_scan,0,5) }}
+                    {{ substr($presensi->jam_scan ?? '',0,5) ?: '-' }}
 
                 </td>
 
@@ -548,25 +586,23 @@
                     <div class="d-flex align-items-center">
 
                         <img
-                            src="{{ $presensi->siswa->foto
-                                ? asset('storage/'.$presensi->siswa->foto)
-                                : 'https://ui-avatars.com/api/?name='.urlencode($presensi->siswa->nama) }}"
+                            src="{{ $fotoSiswa }}"
                             width="45"
                             height="45"
                             class="rounded-circle border me-2"
-                            style="object-fit:cover;border:2px solid #e9ecef;"
+                            style="object-fit:cover;border:2px solid #e9ecef;">
 
                         <div>
 
                             <div class="fw-semibold">
 
-                                {{ $presensi->siswa->nama }}
+                                {{ $siswa?->nama ?? '-' }}
 
                             </div>
 
                             <small class="text-muted">
 
-                                {{ $presensi->siswa->nisn }}
+                                {{ $siswa?->nisn ?? '-' }}
 
                             </small>
 
@@ -578,7 +614,7 @@
 
                 <td>
 
-                    {{ optional($presensi->siswa->kelas)->nama_lengkap }}
+                    {{ $siswa?->kelas?->nama_lengkap ?? '-' }}
 
                 </td>
 
@@ -586,7 +622,7 @@
 
                     <span class="badge rounded-pill bg-{{ $warna[$presensi->status] ?? 'secondary' }} px-3 py-2">
 
-                        {{ $presensi->status }}
+                        {{ $presensi->status ?? '-' }}
 
                     </span>
 
@@ -594,7 +630,7 @@
 
                 <td>
 
-                    {{ optional($presensi->scanner)->nama ?? '-' }}
+                    {{ $presensi->scanner?->nama ?? '-' }}
 
                 </td>
 
@@ -610,7 +646,7 @@
 
                 <td>
 
-                    {{ optional($presensi->guru)->nama ?? '-' }}
+                    {{ $presensi->guru?->nama ?? '-' }}
 
                 </td>
 
@@ -618,7 +654,7 @@
 
                     <span class="badge rounded-pill bg-{{ $metodeColor[$presensi->metode] ?? 'dark' }} px-3 py-2">
 
-                        {{ $presensi->metode }}
+                        {{ $presensi->metode ?? '-' }}
 
                     </span>
 

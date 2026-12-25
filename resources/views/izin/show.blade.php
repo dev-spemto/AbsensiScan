@@ -28,7 +28,7 @@
 
                         <th width="180">Nama Siswa</th>
 
-                        <td>{{ $izin->siswa->nama }}</td>
+                        <td>{{ $izin->siswa?->nama ?? '-' }}</td>
 
                     </tr>
 
@@ -36,7 +36,7 @@
 
                         <th>NISN</th>
 
-                        <td>{{ $izin->siswa->nisn }}</td>
+                        <td>{{ $izin->siswa?->nisn ?? '-' }}</td>
 
                     </tr>
 
