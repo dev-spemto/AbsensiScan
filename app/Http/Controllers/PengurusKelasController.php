@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 class PengurusKelasController extends Controller
 {
     /**
-     * Daftar Pengurus Kelas
+- Daftar Pengurus Kelas
      */
     public function index()
     {
@@ -34,7 +34,7 @@ class PengurusKelasController extends Controller
     }
 
     /**
-     * Form Edit
+- Form Edit
      */
     public function edit(PengurusKelas $pengurus_kela)
     {
@@ -54,7 +54,7 @@ class PengurusKelasController extends Controller
     }
 
     /**
-     * Simpan Pengurus Kelas
+- Simpan Pengurus Kelas
      */
     public function update(Request $request, PengurusKelas $pengurus_kela)
     {
@@ -315,7 +315,7 @@ class PengurusKelasController extends Controller
     }
 
     /**
-     * Reset Password Pengurus Kelas
+- Reset Password Pengurus Kelas
      */
     public function resetPassword(PengurusKelas $pengurus_kela)
     {
@@ -347,7 +347,7 @@ class PengurusKelasController extends Controller
             ]);
 
         }
-        
+
         ActivityHelper::log(
             'Reset Password',
             'Pengurus Kelas',
@@ -360,7 +360,7 @@ class PengurusKelasController extends Controller
     }
 
     /**
-     * Form Ubah Password
+- Form Ubah Password
      */
     public function editPassword(PengurusKelas $pengurus_kela)
     {
@@ -372,7 +372,7 @@ class PengurusKelasController extends Controller
     }
 
     /**
-     * Simpan Password Baru
+- Simpan Password Baru
      */
     public function updatePassword(Request $request, PengurusKelas $pengurus_kela)
     {
@@ -446,12 +446,34 @@ class PengurusKelasController extends Controller
             'Pengurus Kelas',
             'Mengubah password pengurus kelas '.$pengurus_kela->kelas->nama_kelas
         );
-        
+
         return redirect()
             ->route('pengurus-kelas.index')
             ->with(
                 'success',
                 'Password pengurus kelas berhasil diperbarui.'
             );
+    }
+
+    /**
+- Truncate Data Pengurus Kelas Tes
+     */
+    public function resetTes()
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        DB::table('pengurus_kelas')->truncate();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+        ActivityHelper::log(
+            'Reset Data Tes',
+            'Pengurus Kelas',
+            'Melakukan truncate pada tabel pengurus_kelas.'
+        );
+
+        return redirect()
+            ->route('pengurus-kelas.index')
+            ->with('success', 'Data pengurus kelas tes berhasil di-truncate.');
     }
 }

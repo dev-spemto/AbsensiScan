@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 class PresensiController extends Controller
 {
     /**
-     * Daftar Presensi
+- Daftar Presensi
      */
     public function index(Request $request)
     {
@@ -82,7 +82,7 @@ class PresensiController extends Controller
     }
 
     /**
-     * Halaman Scan
+- Halaman Scan
      */
     public function create()
     {
@@ -106,7 +106,7 @@ class PresensiController extends Controller
     }
 
     /**
-     * Simpan Manual
+- Simpan Manual
      */
     public function store(Request $request)
     {
@@ -154,7 +154,7 @@ class PresensiController extends Controller
     }
 
     /**
-     * Scan Barcode
+- Scan Barcode
      */
     public function scan(Request $request)
     {
@@ -219,7 +219,7 @@ class PresensiController extends Controller
         $presensiHariIni = Presensi::where('siswa_id', $siswa->id)
             ->whereDate('tanggal', $jamSekarang->toDateString())
             ->first();
-        
+
         $user = auth()->user();
 
         $status = $jam <= $pengaturan->batas_terlambat
@@ -315,63 +315,63 @@ class PresensiController extends Controller
 
         }
 
-    try {
+        try {
 
-        $presensi = DB::transaction(function () use (
-            $siswa,
-            $guruId,
-            $user,
-            $tahunAjaran,
-            $jamSekarang,
-            $jam,
-            $status,
-            $request
-        ) {
+            $presensi = DB::transaction(function () use (
+                $siswa,
+                $guruId,
+                $user,
+                $tahunAjaran,
+                $jamSekarang,
+                $jam,
+                $status,
+                $request
+            ) {
 
-            return Presensi::create([
+                return Presensi::create([
 
-                'siswa_id'        => $siswa->id,
-                'guru_id'         => $guruId,
-                'scanner_id'      => $user->id,
-                'scan_by'         => $user->role,
-                'tahun_ajaran_id' => $tahunAjaran->id,
-                'tanggal'         => $jamSekarang->toDateString(),
-                'jam_scan'        => $jam,
-                'status'          => $status,
-                'metode'          => Presensi::METODE_BARCODE,
-                'keterangan'      => null,
-                'device_name'     => $request->userAgent(),
+                    'siswa_id'        => $siswa->id,
+                    'guru_id'         => $guruId,
+                    'scanner_id'      => $user->id,
+                    'scan_by'         => $user->role,
+                    'tahun_ajaran_id' => $tahunAjaran->id,
+                    'tanggal'         => $jamSekarang->toDateString(),
+                    'jam_scan'        => $jam,
+                    'status'          => $status,
+                    'metode'          => Presensi::METODE_BARCODE,
+                    'keterangan'      => null,
+                    'device_name'     => $request->userAgent(),
+
+                ]);
+
+            });
+
+            ActivityHelper::log(
+                'Scan Barcode',
+                'Presensi',
+                'Scan presensi siswa: '.$siswa->nama
+            );
+
+            return response()->json([
+
+                'success' => true,
+                'message' => 'Presensi berhasil.',
+
+                'id'       => $presensi->id,
+                'nama'     => $siswa->nama,
+                'kelas'    => optional($siswa->kelas)->nama_lengkap ?? '-',
+                'status'   => $status,
+                'jam'      => $presensi->jam_scan,
+                'tanggal'  => $presensi->tanggal,
+                'foto'     => $this->getFotoSiswa($siswa),
+
+                'scanner' => [
+                    'nama'  => $user->nama,
+                    'role'  => ucwords(str_replace('_', ' ', $user->role)),
+                    'warna' => $this->getScannerColor($user->role),
+                ],
 
             ]);
-
-        });
-
-        ActivityHelper::log(
-            'Scan Barcode',
-            'Presensi',
-            'Scan presensi siswa: '.$siswa->nama
-        );
-
-        return response()->json([
-
-            'success' => true,
-            'message' => 'Presensi berhasil.',
-
-            'id'       => $presensi->id,
-            'nama'     => $siswa->nama,
-            'kelas'    => optional($siswa->kelas)->nama_lengkap ?? '-',
-            'status'   => $status,
-            'jam'      => $presensi->jam_scan,
-            'tanggal'  => $presensi->tanggal,
-            'foto'     => $this->getFotoSiswa($siswa),
-
-            'scanner' => [
-                'nama'  => $user->nama,
-                'role'  => ucwords(str_replace('_', ' ', $user->role)),
-                'warna' => $this->getScannerColor($user->role),
-            ],
-
-        ]);
 
         } catch (\Throwable $e) {
 
@@ -386,7 +386,7 @@ class PresensiController extends Controller
     }
 
     /**
-     * Detail
+- Detail
      */
     public function show(Presensi $presensi)
     {
@@ -401,7 +401,7 @@ class PresensiController extends Controller
     }
 
     /**
-     * Form Edit
+- Form Edit
      */
     public function edit(Presensi $presensi)
     {
@@ -422,7 +422,7 @@ class PresensiController extends Controller
     }
 
     /**
-     * Update
+- Update
      */
     public function update(Request $request, Presensi $presensi)
     {
@@ -468,7 +468,7 @@ class PresensiController extends Controller
     }
 
     /**
-     * Hapus
+- Hapus
      */
     public function destroy(Presensi $presensi)
     {
@@ -485,6 +485,28 @@ class PresensiController extends Controller
         return redirect()
             ->route('presensi.index')
             ->with('success', 'Data presensi berhasil dihapus.');
+    }
+
+    /**
+- Truncate Data Presensi Tes
+     */
+    public function resetTes()
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        DB::table('presensis')->truncate();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+        ActivityHelper::log(
+            'Reset Presensi Tes',
+            'Presensi',
+            'Melakukan truncate pada tabel presensis.'
+        );
+
+        return redirect()
+            ->route('rekap.index')
+            ->with('success', 'Data presensi tes berhasil di-truncate.');
     }
 
     private function responseError(string $message, int $status = 400)

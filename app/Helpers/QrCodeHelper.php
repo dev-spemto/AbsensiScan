@@ -4,12 +4,12 @@ namespace App\Helpers;
 
 use App\Models\Siswa;
 use Illuminate\Support\Facades\File;
-use Milon\Barcode\DNS1D;
+use Milon\Barcode\DNS2D;
 
 class QrCodeHelper
 {
     /**
-     * Generate barcode linear C128 dari NISN siswa.
+     * Generate QR Code dari NISN siswa.
      */
     public static function generate(Siswa $siswa): string
     {
@@ -30,18 +30,17 @@ class QrCodeHelper
         $path = $folder . DIRECTORY_SEPARATOR . $filename;
 
         // =========================================================
-        // GENERATE BARCODE TANPA TEKS
+        // GENERATE QR CODE
         // =========================================================
 
-        $generator = new DNS1D();
+        $generator = new DNS2D();
 
         $barcodeBase64 = $generator->getBarcodePNG(
             $nisn,
-            'C128',
-            2,
-            55,
-            [0, 0, 0],
-            false
+            'QRCODE',
+            8,
+            8,
+            [0, 0, 0]
         );
 
         $barcodeData = base64_decode($barcodeBase64);
@@ -49,19 +48,19 @@ class QrCodeHelper
         $barcodeImage = imagecreatefromstring($barcodeData);
 
         if (!$barcodeImage) {
-            throw new \Exception('Gagal membuat gambar barcode.');
+            throw new \Exception('Gagal membuat gambar QR Code.');
         }
 
         $barcodeWidth = imagesx($barcodeImage);
         $barcodeHeight = imagesy($barcodeImage);
 
         // =========================================================
-        // CANVAS PUTIH
+        // CANVAS PUTIH (QUIET ZONE + RUANG TEKS NISN)
         // =========================================================
 
-        $paddingX = 10;
-        $paddingTop = 10;
-        $paddingBottom = 28;
+        $paddingX = 16;
+        $paddingTop = 16;
+        $paddingBottom = 32;
 
         $canvasWidth = $barcodeWidth + ($paddingX * 2);
         $canvasHeight = $barcodeHeight + $paddingTop + $paddingBottom;
@@ -87,7 +86,7 @@ class QrCodeHelper
         );
 
         // =========================================================
-        // TEMPEL BARCODE
+        // TEMPEL QR CODE
         // =========================================================
 
         imagecopy(
@@ -102,7 +101,7 @@ class QrCodeHelper
         );
 
         // =========================================================
-        // TULIS NISN DI BAWAH BARCODE
+        // TULIS NISN DI BAWAH QR CODE
         // =========================================================
 
         $black = imagecolorallocate(
@@ -112,16 +111,11 @@ class QrCodeHelper
             0
         );
 
-        $font = 3;
+        $font = 4; // Sedikit lebih besar agar pas di bawah QR Code
 
         $textWidth = imagefontwidth($font) * strlen($nisn);
-        $textHeight = imagefontheight($font);
-
         $textX = (int) (($canvasWidth - $textWidth) / 2);
-
-        $textY = $paddingTop
-            + $barcodeHeight
-            + 5;
+        $textY = $paddingTop + $barcodeHeight + 8;
 
         imagestring(
             $canvas,

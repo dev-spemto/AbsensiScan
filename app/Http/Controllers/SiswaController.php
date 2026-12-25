@@ -5,18 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\Kelas;
 use App\Models\Siswa;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use App\Helpers\ActivityHelper;
 use App\Helpers\QrCodeHelper;
-use Milon\Barcode\Facades\DNS1DFacade;
+use Milon\Barcode\Facades\DNS2DFacade;
 
 class SiswaController extends Controller
 {
     /**
-     * Menampilkan daftar siswa.
+- Menampilkan daftar siswa.
      */
     public function index()
     {
@@ -28,7 +29,7 @@ class SiswaController extends Controller
     }
 
     /**
-     * Form tambah siswa.
+- Form tambah siswa.
      */
     public function create()
     {
@@ -40,7 +41,7 @@ class SiswaController extends Controller
     }
 
     /**
-     * Simpan siswa baru.
+- Simpan siswa baru.
      */
     public function store(Request $request)
     {
@@ -113,7 +114,7 @@ class SiswaController extends Controller
     }
 
     /**
-     * Detail siswa.
+- Detail siswa.
      */
     public function show(Siswa $siswa)
     {
@@ -121,7 +122,7 @@ class SiswaController extends Controller
     }
 
     /**
-     * Form edit siswa.
+- Form edit siswa.
      */
     public function edit(Siswa $siswa)
     {
@@ -133,7 +134,7 @@ class SiswaController extends Controller
     }
 
     /**
-     * Update siswa.
+- Update siswa.
      */
     public function update(Request $request, Siswa $siswa)
     {
@@ -162,7 +163,7 @@ class SiswaController extends Controller
         ]);
 
         $foto = $siswa->foto;
-        
+
         $nisnLama = $siswa->nisn;
         $nisnBaru = trim($request->nisn);
 
@@ -240,14 +241,14 @@ class SiswaController extends Controller
             'Siswa',
             'Mengubah siswa: '.$siswa->nama
         );
-        
+
         return redirect()
             ->route('siswa.index')
             ->with('success', 'Data siswa berhasil diperbarui.');
     }
 
     /**
-     * Generate Barcode Siswa
+- Generate QR Code Siswa
      */
     public function qr(Siswa $siswa)
     {
@@ -255,21 +256,20 @@ class SiswaController extends Controller
             abort(404, 'NISN siswa belum tersedia.');
         }
 
-        $barcode = DNS1DFacade::getBarcodePNG(
+        $qrcode = DNS2DFacade::getBarcodePNG(
             $siswa->nisn,
-            'C128',
-            3,
-            80,
-            [0, 0, 0],
-            true
+            'QRCODE',
+            8,
+            8,
+            [0, 0, 0]
         );
 
-        return response(base64_decode($barcode))
+        return response(base64_decode($qrcode))
             ->header('Content-Type', 'image/png');
     }
 
     /**
-     * Sinkronisasi Barcode Semua Siswa
+- Sinkronisasi Barcode Semua Siswa
      */
     public function generateBarcode()
     {
@@ -305,7 +305,7 @@ class SiswaController extends Controller
     }
 
     /**
-     * Cetak Barcode Massal
+- Cetak Barcode Massal
      */
     public function barcodeMassal()
     {
@@ -318,7 +318,7 @@ class SiswaController extends Controller
     }
 
     /**
-     * Cetak Kartu Pelajar Massal
+- Cetak Kartu Pelajar Massal
      */
     public function kartuMassal()
     {
@@ -331,7 +331,7 @@ class SiswaController extends Controller
     }
 
     /**
-     * Hapus siswa.
+- Hapus siswa.
      */
     public function destroy(Siswa $siswa)
     {
@@ -440,5 +440,27 @@ class SiswaController extends Controller
             );
 
         }
+    }
+
+    /**
+- Truncate Data Siswa Tes
+     */
+    public function resetTes()
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        DB::table('siswas')->truncate();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+        ActivityHelper::log(
+            'Reset Data Tes',
+            'Siswa',
+            'Melakukan truncate pada tabel siswas.'
+        );
+
+        return redirect()
+            ->route('siswa.index')
+            ->with('success', 'Data siswa tes berhasil di-truncate.');
     }
 }

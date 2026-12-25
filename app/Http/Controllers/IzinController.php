@@ -15,7 +15,7 @@ use Throwable;
 class IzinController extends Controller
 {
     /**
-     * Display a listing of the resource.
+- Display a listing of the resource.
      */
     public function index()
     {
@@ -27,7 +27,7 @@ class IzinController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+- Show the form for creating a new resource.
      */
     public function create()
     {
@@ -39,7 +39,7 @@ class IzinController extends Controller
     }
 
     /**
-     * Store a newly created resource.
+- Store a newly created resource.
      */
     public function store(Request $request)
     {
@@ -101,7 +101,7 @@ class IzinController extends Controller
     }
 
     /**
-     * Display the specified resource.
+- Display the specified resource.
      */
     public function show(Izin $izin)
     {
@@ -111,7 +111,7 @@ class IzinController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
+- Show the form for editing the specified resource.
      */
     public function edit(Izin $izin)
     {
@@ -126,7 +126,7 @@ class IzinController extends Controller
     }
 
     /**
-     * Update the specified resource.
+- Update the specified resource.
      */
     public function update(Request $request, Izin $izin)
     {
@@ -238,7 +238,7 @@ class IzinController extends Controller
     }
 
     /**
-     * Remove the specified resource.
+- Remove the specified resource.
      */
     public function destroy(Izin $izin)
     {
@@ -285,6 +285,37 @@ class IzinController extends Controller
                 'Terjadi kesalahan saat menghapus data.'
             );
 
+        }
+    }
+
+    /**
+- Truncate Data Izin Tes
+     */
+    public function resetTes()
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        try {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::table('izins')->truncate();
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+            ActivityHelper::log(
+                'Reset Data Tes',
+                'Izin',
+                'Melakukan truncate pada tabel izins.'
+            );
+
+            return redirect()
+                ->route('izin.index')
+                ->with('success', 'Data izin tes berhasil di-truncate.');
+        } catch (Throwable $e) {
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+            report($e);
+
+            return redirect()
+                ->route('izin.index')
+                ->with('error', 'Gagal truncate data izin: ' . $e->getMessage());
         }
     }
 }

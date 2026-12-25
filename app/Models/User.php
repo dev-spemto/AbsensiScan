@@ -58,6 +58,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Relasi Pengurus Kelas
+     */
+    public function pengurusKelas(): HasOne
+    {
+        return $this->hasOne(PengurusKelas::class, 'ketua_user_id');
+    }
+
+    /**
      * Administrator
      */
     public function isAdmin(): bool

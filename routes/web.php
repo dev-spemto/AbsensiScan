@@ -82,21 +82,30 @@ Route::middleware('auth')->group(function () {
             '/siswa/generate-barcode',
             [SiswaController::class, 'generateBarcode']
         )->name('siswa.generate-barcode');
-        
+
         Route::get(
             '/siswa/{siswa}/qr',
             [SiswaController::class, 'qr']
         )->name('siswa.qr');
 
         Route::get('/siswa/barcode/cetak', [SiswaController::class, 'barcodeMassal'])
-        ->name('siswa.barcode.massal');
+            ->name('siswa.barcode.massal');
 
         Route::get('/siswa/kartu/cetak', [SiswaController::class, 'kartuMassal'])
-        ->name('siswa.kartu.massal');
+            ->name('siswa.kartu.massal');
+
+        Route::post('/siswa/reset-tes', [SiswaController::class, 'resetTes'])
+            ->name('siswa.reset-tes');
 
         Route::resource('siswa', SiswaController::class);
 
+        Route::post('/guru/reset-tes', [GuruController::class, 'resetTes'])
+            ->name('guru.reset-tes');
+
         Route::resource('guru', GuruController::class);
+
+        Route::post('/pengurus-kelas/reset-tes', [PengurusKelasController::class, 'resetTes'])
+            ->name('pengurus-kelas.reset-tes');
 
         Route::resource('pengurus-kelas', PengurusKelasController::class);
 
@@ -125,6 +134,12 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/pengaturan', [PengaturanController::class, 'update'])
             ->name('pengaturan.update');
+
+        Route::post('/presensi/reset-tes', [PresensiController::class, 'resetTes'])
+            ->name('presensi.reset-tes');
+
+        Route::post('/izin/reset-tes', [IzinController::class, 'resetTes'])
+            ->name('izin.reset-tes');
     });
 
     /*
