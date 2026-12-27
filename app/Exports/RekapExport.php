@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Presensi;
+use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
@@ -58,71 +59,50 @@ class RekapExport implements FromCollection, WithHeadings
             $query->where('metode', $this->request->metode);
         }
 
-        return $query
+        $rows = $query
             ->latest('tanggal')
             ->latest('jam_scan')
             ->get()
-            ->map(function ($item) {
+            ->values();
 
-                return [
+        return $rows->map(function ($item, $index) {
+            $tanggalFmt = $item->tanggal
+                ? Carbon::parse($item->tanggal)->format('d-m-Y')
+                : '-';
 
-                    $item->tanggal,
+            $jamFmt = $item->jam_scan
+                ? (substr((string) $item->jam_scan, 0, 5) ?: '-')
+                : '-';
 
-                    substr($item->jam_scan,0,5),
+            $petugasScan = data_get($item, 'scanner.nama')
+                ?? data_get($item, 'scanner.name')
+                ?? data_get($item, 'guru.nama')
+                ?? '-';
 
-                    $item->siswa->nama,
-
-                    optional($item->siswa->kelas)->nama_lengkap,
-
-                    $item->status,
-
-                    optional($item->scanner)->nama,
-
-                    match($item->scan_by){
-
-                        'admin' => 'Admin',
-
-                        'guru' => 'Guru',
-
-                        'ketua_kelas' => 'Ketua Kelas',
-
-                        'sekretaris' => 'Sekretaris',
-
-                        default => '-',
-
-                    },
-
-                    optional($item->guru)->nama,
-
-                    $item->metode,
-
-                ];
-
-            });
+            return [
+                $index + 1,
+                $tanggalFmt,
+                $jamFmt,
+                data_get($item, 'siswa.nama') ?? '-',
+                data_get($item, 'siswa.kelas.nama_lengkap') ?? '-',
+                $item->status ?? '-',
+                $petugasScan,
+                $item->metode ?? '-',
+            ];
+        });
     }
 
     public function headings(): array
     {
         return [
-
+            'No',
             'Tanggal',
-
             'Jam',
-
-            'Nama Siswa',
-
+            'Nama',
             'Kelas',
-
             'Status',
-
             'Petugas Scan',
-
-            'Role',
-
-            'Guru',
-
             'Metode',
-
         ];
     }
 }

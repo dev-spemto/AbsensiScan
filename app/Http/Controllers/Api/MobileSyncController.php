@@ -53,12 +53,7 @@ class MobileSyncController extends Controller
     public function syncPresensi(Request $request)
     {
         $user = $request->user();
-        if (!$user) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Tidak terautentikasi.',
-            ], 401);
-        }
+        
 
         $validated = $request->validate([
             'scanner_role' => 'nullable|string|max:50',
@@ -81,13 +76,13 @@ class MobileSyncController extends Controller
         $pengaturan = Pengaturan::first();
         $batasTerlambat = $pengaturan?->batas_terlambat ?? '07:15:00';
         $defaultGuru = Guru::where('aktif', true)->first();
-        $guruId = (method_exists($user, 'isGuru') && $user->isGuru() && $user->guru)
+        $guruId = ($user && method_exists($user, 'isGuru') && $user->isGuru() && $user->guru)
             ? $user->guru->id
             : $defaultGuru?->id;
 
         $hasScannerRoleColumn = Schema::hasColumn('presensis', 'scanner_role');
         $fallbackRole = $this->normalizeScannerRole(
-            $validated['scanner_role'] ?? ($user->role ?? 'petugas')
+            $validated['scanner_role'] ?? ($user?->role ?? 'petugas')
         );
 
         $syncedCount = 0;
@@ -126,7 +121,7 @@ class MobileSyncController extends Controller
 
                 $payload = [
                     'guru_id' => $guruId,
-                    'scanner_id' => $user->id,
+                    'scanner_id' => $user?->id,
                     'scan_by' => 'guru',
                     'tahun_ajaran_id' => $tahunAjaran->id,
                     'jam_scan' => $jamScan,
@@ -164,7 +159,7 @@ class MobileSyncController extends Controller
             DB::rollBack();
 
             Log::error('MobileSync syncPresensi gagal', [
-                'user_id' => $user->id,
+                'user_id' => $user?->id,
                 'error' => $e->getMessage(),
             ]);
 

@@ -3,10 +3,11 @@
 namespace App\Exports;
 
 use App\Models\Presensi;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
-use Illuminate\Support\Collection;
 
 class PresensiExport implements FromCollection, WithHeadings, ShouldAutoSize
 {
@@ -28,103 +29,82 @@ class PresensiExport implements FromCollection, WithHeadings, ShouldAutoSize
     }
 
     /**
-     * Data yang diexport
+     * Data yang diexport.
      */
     public function collection(): Collection
     {
         $query = Presensi::with([
             'siswa.kelas',
             'guru',
+            'scanner',
             'tahunAjaran',
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Filter
-        |--------------------------------------------------------------------------
-        */
-
         if ($this->tanggal) {
-
             $query->whereDate('tanggal', $this->tanggal);
-
         }
 
         if ($this->kelas) {
-
             $query->whereHas('siswa', function ($q) {
-
                 $q->where('kelas_id', $this->kelas);
-
             });
-
         }
 
         if ($this->guru) {
-
             $query->where('guru_id', $this->guru);
-
         }
 
         if ($this->status) {
-
             $query->where('status', $this->status);
-
         }
 
-        return $query
+        $rows = $query
             ->orderBy('tanggal')
             ->orderBy('jam_scan')
             ->get()
-            ->map(function ($presensi) {
+            ->values();
 
-                return [
+        return $rows->map(function ($presensi, $index) {
+            $tanggalFmt = $presensi->tanggal
+                ? Carbon::parse($presensi->tanggal)->format('d-m-Y')
+                : '-';
 
-                    'Tanggal' => \Carbon\Carbon::parse($presensi->tanggal)
-                        ->format('d-m-Y'),
+            $jamFmt = $presensi->jam_scan
+                ? (substr((string) $presensi->jam_scan, 0, 5) ?: '-')
+                : '-';
 
-                    'Jam Scan' => substr($presensi->jam_scan, 0, 5),
+            $petugasScan = data_get($presensi, 'scanner.nama')
+                ?? data_get($presensi, 'scanner.name')
+                ?? data_get($presensi, 'guru.nama')
+                ?? '-';
 
-                    'Nama Siswa' => $presensi->siswa->nama,
-
-                    'Kelas' => $presensi->siswa->kelas->nama_lengkap,
-
-                    'Guru' => $presensi->guru->nama,
-
-                    'Status' => $presensi->status,
-
-                    'Metode' => $presensi->metode,
-
-                    'Tahun Ajaran' => $presensi->tahunAjaran->tahun,
-
-                ];
-
-            });
+            return [
+                $index + 1,
+                $tanggalFmt,
+                $jamFmt,
+                data_get($presensi, 'siswa.nama') ?? '-',
+                data_get($presensi, 'siswa.kelas.nama_lengkap') ?? '-',
+                $presensi->status ?? '-',
+                $petugasScan,
+                $presensi->metode ?? '-',
+            ];
+        });
     }
 
     /**
-     * Judul Kolom
+     * Judul kolom.
      */
     public function headings(): array
     {
         return [
-
+            'No',
             'Tanggal',
-
-            'Jam Scan',
-
-            'Nama Siswa',
-
+            'Jam',
+            'Nama',
             'Kelas',
-
-            'Guru',
-
             'Status',
-
+            'Petugas Scan',
             'Metode',
-
-            'Tahun Ajaran',
-
         ];
     }
 }

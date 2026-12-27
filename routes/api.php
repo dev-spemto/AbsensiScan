@@ -11,16 +11,13 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
         return $request->user();
     });
 
-    // =========================
-    // API Presensi Siswa
-    // =========================
     Route::get('/siswa/{barcode}', [SiswaController::class, 'cariBarcode']);
     Route::post('/import/siswa', [ImportController::class, 'siswa']);
+});
 
-    // =========================
-    // API Mobile Offline-First
-    // =========================
-    Route::get('/mobile/master-data', [MobileSyncController::class, 'getMasterData']);
-    Route::post('/mobile/sync-presensi', [MobileSyncController::class, 'syncPresensi'])
+Route::prefix('mobile')->group(function () {
+    Route::get('/master-data', [MobileSyncController::class, 'getMasterData'])
+        ->middleware('throttle:60,1');
+    Route::post('/sync-presensi', [MobileSyncController::class, 'syncPresensi'])
         ->middleware('throttle:30,1');
 });
