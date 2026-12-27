@@ -15,6 +15,7 @@ use App\Http\Controllers\PengurusKelasController;
 use App\Http\Controllers\LoginLogController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\IzinController;
+use App\Http\Controllers\Admin\MaintenanceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -134,6 +135,9 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/pengaturan', [PengaturanController::class, 'update'])
             ->name('pengaturan.update');
+
+        Route::post('/admin/bersihkan-file-tes', [MaintenanceController::class, 'bersihkanFileTes'])
+            ->name('admin.bersihkan-file-tes');
 
         Route::post('/presensi/reset-tes', [PresensiController::class, 'resetTes'])
             ->name('presensi.reset-tes');

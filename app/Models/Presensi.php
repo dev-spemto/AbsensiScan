@@ -45,6 +45,7 @@ class Presensi extends Model
         'scanner_id',
 
         'scan_by',
+        'scanner_role',
 
         'tahun_ajaran_id',
 

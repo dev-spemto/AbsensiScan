@@ -290,4 +290,31 @@
 
 </form>
 
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white">
+                Pemeliharaan Storage Tes
+            </div>
+            <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <div class="fw-semibold">Bersihkan File Tes (Barcode & Foto)</div>
+                    <small class="text-muted">
+                        Menghapus seluruh isi folder <code>barcodes</code>, <code>siswa</code>, dan <code>guru</code> di disk <code>public</code>.
+                    </small>
+                </div>
+                <form action="{{ route('admin.bersihkan-file-tes') }}"
+                      method="POST"
+                      onsubmit="return confirm('Yakin hapus SEMUA file di folder barcodes, siswa, dan guru? Tindakan ini tidak bisa dibatalkan.');">
+                    @csrf
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fa-solid fa-trash"></i>
+                        Bersihkan File Tes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection

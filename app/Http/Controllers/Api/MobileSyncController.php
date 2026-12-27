@@ -11,6 +11,7 @@ use App\Models\TahunAjaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 class MobileSyncController extends Controller
@@ -60,11 +61,13 @@ class MobileSyncController extends Controller
         }
 
         $validated = $request->validate([
+            'scanner_role' => 'nullable|string|max:50',
             'presensis' => 'required|array|min:1|max:500',
             'presensis.*.nisn' => 'required|string|max:50',
             'presensis.*.tanggal' => 'required|date_format:Y-m-d',
             'presensis.*.jam_scan' => 'required|date_format:H:i:s',
             'presensis.*.device_name' => 'nullable|string|max:120',
+            'presensis.*.scanner_role' => 'nullable|string|max:50',
         ]);
 
         $tahunAjaran = TahunAjaran::where('aktif', true)->first();
@@ -81,6 +84,11 @@ class MobileSyncController extends Controller
         $guruId = (method_exists($user, 'isGuru') && $user->isGuru() && $user->guru)
             ? $user->guru->id
             : $defaultGuru?->id;
+
+        $hasScannerRoleColumn = Schema::hasColumn('presensis', 'scanner_role');
+        $fallbackRole = $this->normalizeScannerRole(
+            $validated['scanner_role'] ?? ($user->role ?? 'petugas')
+        );
 
         $syncedCount = 0;
         $skippedCount = 0;
@@ -112,23 +120,32 @@ class MobileSyncController extends Controller
 
                 $jamScan = $item['jam_scan'];
                 $status = ($jamScan <= $batasTerlambat) ? 'Hadir' : 'Terlambat';
+                $scannerRole = $this->normalizeScannerRole(
+                    $item['scanner_role'] ?? $fallbackRole
+                );
+
+                $payload = [
+                    'guru_id' => $guruId,
+                    'scanner_id' => $user->id,
+                    'scan_by' => 'guru',
+                    'tahun_ajaran_id' => $tahunAjaran->id,
+                    'jam_scan' => $jamScan,
+                    'status' => $status,
+                    'metode' => 'Barcode',
+                    'keterangan' => 'Disinkronkan via Aplikasi Mobile',
+                    'device_name' => $item['device_name'] ?? 'Flutter Android App',
+                ];
+
+                if ($hasScannerRoleColumn) {
+                    $payload['scanner_role'] = $scannerRole;
+                }
 
                 Presensi::updateOrCreate(
                     [
                         'siswa_id' => $siswa->id,
                         'tanggal' => $item['tanggal'],
                     ],
-                    [
-                        'guru_id' => $guruId,
-                        'scanner_id' => $user->id,
-                        'scan_by' => $user->role ?? 'petugas',
-                        'tahun_ajaran_id' => $tahunAjaran->id,
-                        'jam_scan' => $jamScan,
-                        'status' => $status,
-                        'metode' => 'Barcode',
-                        'keterangan' => 'Disinkronkan via Aplikasi Mobile',
-                        'device_name' => $item['device_name'] ?? 'Flutter Android App',
-                    ]
+                    $payload
                 );
 
                 $syncedCount++;
@@ -156,5 +173,20 @@ class MobileSyncController extends Controller
                 'message' => 'Gagal sinkronisasi presensi.',
             ], 500);
         }
+    }
+
+    private function normalizeScannerRole(?string $role): string
+    {
+        $value = strtolower(trim((string) $role));
+
+        return match ($value) {
+            'bk', 'guru_bk', 'bk-spemto' => 'bk',
+            'kesiswaan', 'guru_kesiswaan', 'kesiswaan-spemto' => 'kesiswaan',
+            'ketua_kelas', 'ketua kelas' => 'ketua_kelas',
+            'sekretaris' => 'sekretaris',
+            'guru' => 'guru',
+            'admin', 'administrator' => 'admin',
+            default => $value !== '' ? $value : 'petugas',
+        };
     }
 }

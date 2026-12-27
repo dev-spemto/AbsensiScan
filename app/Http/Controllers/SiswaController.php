@@ -17,7 +17,7 @@ use Milon\Barcode\Facades\DNS2DFacade;
 class SiswaController extends Controller
 {
     /**
-- Menampilkan daftar siswa.
+     * Menampilkan daftar siswa.
      */
     public function index()
     {
@@ -29,7 +29,7 @@ class SiswaController extends Controller
     }
 
     /**
-- Form tambah siswa.
+     * Form tambah siswa.
      */
     public function create()
     {
@@ -41,7 +41,7 @@ class SiswaController extends Controller
     }
 
     /**
-- Simpan siswa baru.
+     * Simpan siswa baru.
      */
     public function store(Request $request)
     {
@@ -114,7 +114,7 @@ class SiswaController extends Controller
     }
 
     /**
-- Detail siswa.
+     * Detail siswa.
      */
     public function show(Siswa $siswa)
     {
@@ -122,7 +122,7 @@ class SiswaController extends Controller
     }
 
     /**
-- Form edit siswa.
+     * Form edit siswa.
      */
     public function edit(Siswa $siswa)
     {
@@ -134,7 +134,7 @@ class SiswaController extends Controller
     }
 
     /**
-- Update siswa.
+     * Update siswa.
      */
     public function update(Request $request, Siswa $siswa)
     {
@@ -248,7 +248,7 @@ class SiswaController extends Controller
     }
 
     /**
-- Generate QR Code Siswa
+     * Generate QR Code Siswa
      */
     public function qr(Siswa $siswa)
     {
@@ -269,7 +269,7 @@ class SiswaController extends Controller
     }
 
     /**
-- Sinkronisasi Barcode Semua Siswa
+     * Sinkronisasi Barcode Semua Siswa
      */
     public function generateBarcode()
     {
@@ -284,6 +284,8 @@ class SiswaController extends Controller
                     $siswa->update([
                         'barcode' => $siswa->nisn,
                     ]);
+
+                    QrCodeHelper::generate($siswa);
 
                     $jumlah++;
                 }
@@ -305,7 +307,7 @@ class SiswaController extends Controller
     }
 
     /**
-- Cetak Barcode Massal
+     * Cetak Barcode Massal
      */
     public function barcodeMassal()
     {
@@ -318,7 +320,7 @@ class SiswaController extends Controller
     }
 
     /**
-- Cetak Kartu Pelajar Massal
+     * Cetak Kartu Pelajar Massal
      */
     public function kartuMassal()
     {
@@ -331,7 +333,7 @@ class SiswaController extends Controller
     }
 
     /**
-- Hapus siswa.
+     * Hapus siswa.
      */
     public function destroy(Siswa $siswa)
     {
@@ -443,7 +445,7 @@ class SiswaController extends Controller
     }
 
     /**
-- Truncate Data Siswa Tes
+     * Truncate Data Siswa Tes
      */
     public function resetTes()
     {
