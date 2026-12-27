@@ -20,7 +20,6 @@ class RekapController extends Controller
     public function index(Request $request)
     {
         try {
-
             $query = Presensi::with([
                 'siswa.kelas',
                 'guru',
@@ -52,12 +51,22 @@ class RekapController extends Controller
                 $query->where('siswa_id', $request->siswa);
             }
 
-            if ($request->filled('guru')) {
-                $query->where('guru_id', $request->guru);
-            }
-
             if ($request->filled('scanner')) {
-                $query->where('scanner_id', $request->scanner);
+                $scannerId = $request->input('scanner');
+                $scannerUser = User::find($scannerId);
+                $scannerNama = $scannerUser?->nama ?? $scannerUser?->name;
+
+                $query->where(function ($q) use ($scannerId, $scannerNama) {
+                    $q->where('scanner_id', $scannerId);
+
+                    if ($scannerNama) {
+                        $q->orWhereHas('guru', function ($guruQuery) use ($scannerNama) {
+                            $guruQuery->where('nama', $scannerNama);
+                        });
+                    }
+                });
+            } elseif ($request->filled('guru')) {
+                $query->where('guru_id', $request->guru);
             }
 
             if ($request->filled('scan_by')) {
@@ -83,26 +92,11 @@ class RekapController extends Controller
             */
 
             $totalData = (clone $query)->count();
-
-            $hadir = (clone $query)
-                ->where('status', 'Hadir')
-                ->count();
-
-            $terlambat = (clone $query)
-                ->where('status', 'Terlambat')
-                ->count();
-
-            $izin = (clone $query)
-                ->where('status', 'Izin')
-                ->count();
-
-            $sakit = (clone $query)
-                ->where('status', 'Sakit')
-                ->count();
-
-            $alpha = (clone $query)
-                ->where('status', 'Alpha')
-                ->count();
+            $hadir = (clone $query)->where('status', 'Hadir')->count();
+            $terlambat = (clone $query)->where('status', 'Terlambat')->count();
+            $izin = (clone $query)->where('status', 'Izin')->count();
+            $sakit = (clone $query)->where('status', 'Sakit')->count();
+            $alpha = (clone $query)->where('status', 'Alpha')->count();
 
             /*
             |--------------------------------------------------------------------------
@@ -160,20 +154,11 @@ class RekapController extends Controller
             */
 
             return view('rekap.index', [
-
-                'presensis' => $presensis,
-
+                'presensis'     => $presensis,
                 'izinDisetujui' => $izinDisetujui,
-
-                'kelas' => Kelas::orderBy('tingkat')
-                    ->orderBy('nama_kelas')
-                    ->get(),
-
-                'gurus' => Guru::where('aktif', true)
-                    ->orderBy('nama')
-                    ->get(),
-
-                'scanners' => User::where('aktif', true)
+                'kelas'         => Kelas::orderBy('tingkat')->orderBy('nama_kelas')->get(),
+                'gurus'         => Guru::where('aktif', true)->orderBy('nama')->get(),
+                'scanners'      => User::where('aktif', true)
                     ->whereIn('role', [
                         'admin',
                         'guru',
@@ -183,41 +168,30 @@ class RekapController extends Controller
                     ])
                     ->orderBy('nama')
                     ->get(),
-
-                'scanRoles' => [
-                    'admin'         => 'Admin',
-                    'guru'          => 'Guru',
-                    'ketua_kelas'   => 'Ketua Kelas',
-                    'wakil_kelas'   => 'Wakil Ketua',
-                    'sekretaris'    => 'Sekretaris',
+                'scanRoles'     => [
+                    'admin'        => 'Admin',
+                    'guru'         => 'Guru',
+                    'ketua_kelas'  => 'Ketua Kelas',
+                    'wakil_kelas'  => 'Wakil Ketua',
+                    'sekretaris'   => 'Sekretaris',
                 ],
-
-                'siswas' => Siswa::orderBy('nama')
-                    ->get(),
-
-                'tahunAjarans' => TahunAjaran::orderByDesc('id')
-                    ->get(),
-
-                'pengaturan' => $pengaturan,
-
-                'totalData' => $totalData,
-                'hadir' => $hadir,
-                'terlambat' => $terlambat,
-                'izin' => $izin,
-                'sakit' => $sakit,
-                'alpha' => $alpha,
-
+                'siswas'        => Siswa::orderBy('nama')->get(),
+                'tahunAjarans'  => TahunAjaran::orderByDesc('id')->get(),
+                'pengaturan'    => $pengaturan,
+                'totalData'     => $totalData,
+                'hadir'         => $hadir,
+                'terlambat'     => $terlambat,
+                'izin'          => $izin,
+                'sakit'         => $sakit,
+                'alpha'         => $alpha,
             ]);
-
         } catch (\Throwable $e) {
-
             report($e);
 
             return back()->with(
                 'error',
                 'Terjadi kesalahan saat memuat rekap presensi.'
             );
-
         }
     }
 }

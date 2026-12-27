@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Presensi;
+use App\Models\User;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -39,12 +40,22 @@ class RekapExport implements FromCollection, WithHeadings
             });
         }
 
-        if ($this->request->filled('guru')) {
-            $query->where('guru_id', $this->request->guru);
-        }
-
         if ($this->request->filled('scanner')) {
-            $query->where('scanner_id', $this->request->scanner);
+            $scannerId = $this->request->input('scanner');
+            $scannerUser = User::find($scannerId);
+            $scannerNama = $scannerUser?->nama ?? $scannerUser?->name;
+
+            $query->where(function ($q) use ($scannerId, $scannerNama) {
+                $q->where('scanner_id', $scannerId);
+
+                if ($scannerNama) {
+                    $q->orWhereHas('guru', function ($guruQuery) use ($scannerNama) {
+                        $guruQuery->where('nama', $scannerNama);
+                    });
+                }
+            });
+        } elseif ($this->request->filled('guru')) {
+            $query->where('guru_id', $this->request->guru);
         }
 
         if ($this->request->filled('scan_by')) {
@@ -57,6 +68,10 @@ class RekapExport implements FromCollection, WithHeadings
 
         if ($this->request->filled('metode')) {
             $query->where('metode', $this->request->metode);
+        }
+
+        if ($this->request->filled('tahun_ajaran')) {
+            $query->where('tahun_ajaran_id', $this->request->tahun_ajaran);
         }
 
         $rows = $query
