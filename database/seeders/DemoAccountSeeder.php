@@ -17,14 +17,14 @@ class DemoAccountSeeder extends Seeder
     {
         $kelas = Kelas::first();
 
-        // 1. Siswa Tes (mengikuti field form Tambah Siswa)
-        $fotoSiswa = $this->salinFotoTes('foto_siswa.png', 'siswa/tes_siswa.png');
+        // 1. Siswa Awal (mengikuti field form Tambah Siswa)
+        $fotoSiswa = $this->salinFotoTes('foto_siswa.png', 'siswa/awal_siswa.png');
         $siswa = Siswa::updateOrCreate(
             ['nisn' => '1234567890'],
             [
                 'nis'           => '1234',
                 'barcode'       => '1234567890',
-                'nama'          => 'Coba Tes',
+                'nama'          => 'Siswa Awal',
                 'tempat_lahir'  => 'Brebes',
                 'tanggal_lahir' => '2011-01-01',
                 'jenis_kelamin' => 'L',
@@ -39,26 +39,26 @@ class DemoAccountSeeder extends Seeder
 
         // 2. Guru BK (mengikuti relasi User + Guru di GuruController)
         $this->seedGuruAkun(
-            nip: 'DEMO-BK-001',
+            nip: 'BK-001',
             username: 'bk-spemto',
             passwordAwal: 'bk@1984',
-            nama: 'Guru BK Demo',
-            email: 'bk.demo@spemto.sch.id',
+            nama: 'Guru BK',
+            email: 'bk@spemto.sch.id',
             noHp: '081200000001',
             sumberTes: 'foto_bk.png',
-            tujuanPublic: 'guru/tes_bk.png'
+            tujuanPublic: 'guru/bk.png'
         );
 
         // 3. Guru Kesiswaan
         $this->seedGuruAkun(
-            nip: 'DEMO-KES-001',
+            nip: 'KES-001',
             username: 'kesiswaan-spemto',
             passwordAwal: 'kesiswaan@1984',
-            nama: 'Kesiswaan Demo',
-            email: 'kesiswaan.demo@spemto.sch.id',
+            nama: 'Kesiswaan',
+            email: 'kesiswaan@spemto.sch.id',
             noHp: '081200000002',
             sumberTes: 'foto_kesiswaan.png',
-            tujuanPublic: 'guru/tes_kesiswaan.png'
+            tujuanPublic: 'guru/kesiswaan.png'
         );
     }
 
