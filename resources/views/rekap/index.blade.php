@@ -102,13 +102,13 @@
     </div>
     <div class="card-body">
         <form method="GET" action="{{ route('rekap.index') }}">
-            <div class="row">
-                <div class="col-md-3 mb-3">
+            <div class="row g-3 mb-3">
+                <div class="col-lg-3 col-md-6">
                     <label class="form-label">Tanggal</label>
                     <input type="date" name="tanggal" class="form-control" value="{{ request('tanggal') }}">
                 </div>
 
-                <div class="col-md-3 mb-3">
+                <div class="col-lg-3 col-md-6">
                     <label class="form-label">Bulan</label>
                     <select name="bulan" class="form-select">
                         <option value="">Semua Bulan</option>
@@ -120,7 +120,7 @@
                     </select>
                 </div>
 
-                <div class="col-md-3 mb-3">
+                <div class="col-lg-3 col-md-6">
                     <label class="form-label">Kelas</label>
                     <select name="kelas" class="form-select">
                         <option value="">Semua Kelas</option>
@@ -132,8 +132,8 @@
                     </select>
                 </div>
 
-                <div class="col-md-3 mb-3">
-                    <label class="form-label">Siswa</label>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Nama</label>
                     <select name="siswa" class="form-select">
                         <option value="">Semua Siswa</option>
                         @foreach($siswas as $siswa)
@@ -144,42 +144,7 @@
                     </select>
                 </div>
 
-                <div class="col-md-3 mb-3">
-                    <label class="form-label">Guru</label>
-                    <select name="guru" class="form-select">
-                        <option value="">Semua Guru</option>
-                        @foreach($gurus as $guru)
-                            <option value="{{ $guru->id }}" {{ (string) request('guru') === (string) $guru->id ? 'selected' : '' }}>
-                                {{ $guru->nama }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="col-md-3 mb-3">
-                    <label class="form-label">Petugas Scan</label>
-                    <select name="scanner" class="form-select">
-                        <option value="">Semua Petugas</option>
-                        @foreach($scanners as $user)
-                            <option value="{{ $user->id }}" {{ (string) request('scanner') === (string) $user->id ? 'selected' : '' }}>
-                                {{ $user->nama ?? $user->name ?? '-' }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="col-md-3 mb-3">
-                    <label class="form-label">Scan Oleh</label>
-                    <select name="scan_by" class="form-select">
-                        <option value="">Semua</option>
-                        <option value="admin" {{ request('scan_by') === 'admin' ? 'selected' : '' }}>Admin</option>
-                        <option value="guru" {{ request('scan_by') === 'guru' ? 'selected' : '' }}>Guru</option>
-                        <option value="ketua_kelas" {{ request('scan_by') === 'ketua_kelas' ? 'selected' : '' }}>Ketua Kelas</option>
-                        <option value="sekretaris" {{ request('scan_by') === 'sekretaris' ? 'selected' : '' }}>Sekretaris</option>
-                    </select>
-                </div>
-
-                <div class="col-md-3 mb-3">
+                <div class="col-lg-3 col-md-6">
                     <label class="form-label">Status</label>
                     <select name="status" class="form-select">
                         <option value="">Semua</option>
@@ -191,7 +156,19 @@
                     </select>
                 </div>
 
-                <div class="col-md-3 mb-3">
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Petugas Scan</label>
+                    <select name="scanner" class="form-select">
+                        <option value="">Semua Petugas</option>
+                        @foreach($scanners as $user)
+                            <option value="{{ $user->id }}" {{ (string) request('scanner') === (string) $user->id ? 'selected' : '' }}>
+                                {{ $user->nama ?? $user->name ?? '-' }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
                     <label class="form-label">Metode</label>
                     <select name="metode" class="form-select">
                         <option value="">Semua Metode</option>
@@ -200,7 +177,7 @@
                     </select>
                 </div>
 
-                <div class="col-md-3 mb-3">
+                <div class="col-lg-3 col-md-6">
                     <label class="form-label">Tahun Ajaran</label>
                     <select name="tahun_ajaran" class="form-select">
                         <option value="">Semua Tahun Ajaran</option>
